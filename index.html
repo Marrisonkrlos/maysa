@@ -18,7 +18,7 @@
   <!-- Supabase JS Client (Pronto para sincronização) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
-  <!-- Chart.js para Gráficos Interativos (LINKS ATUALIZADOS E SEGUROS) -->
+  <!-- Chart.js para Gráficos Interativos -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   
@@ -46,7 +46,6 @@
   </script>
 
   <style>
-    /* Ocultar barra de rolagem mas permitir navegação suave no mobile */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -54,20 +53,19 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Feedback visual ao clicar */
     button:active, .clickable:active {
       transform: scale(0.97);
     }
   
-      .bg-arena-pattern {
-        background-color: #050814;
-        background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.015) 0, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 12px);
-      }
-      .bg-stripe-blue {
-        background: linear-gradient(135deg, #0284c7, #1e3a8a);
-        background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 12px), linear-gradient(135deg, #0284c7, #1e3a8a);
-      }
-    </style>
+    .bg-arena-pattern {
+      background-color: #050814;
+      background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.015) 0, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 12px);
+    }
+    .bg-stripe-blue {
+      background: linear-gradient(135deg, #0284c7, #1e3a8a);
+      background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 12px), linear-gradient(135deg, #0284c7, #1e3a8a);
+    }
+  </style>
 </head>
 <body class="bg-arena-pattern text-slate-100 min-h-screen flex flex-col font-sans select-none pb-10">
 
@@ -82,7 +80,8 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- 1. TELA DE LOGIN -->
+  <!-- 1. TELA DE LOGIN                           -->
+  <!-- ========================================== -->
   <div id="view-login" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-arena-pattern">
     <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none overflow-hidden font-black text-6xl sm:text-8xl uppercase text-center leading-tight select-none text-slate-500 whitespace-nowrap transform -rotate-12 scale-150">
       STREET DRIFT • KART RACING<br>ARENA • PATINETES<br>RUBBER • URBAN
@@ -137,7 +136,8 @@
     </div>
   </div>
 
-  <!-- 2. CABEÇALHO & MENU SUPERIOR -->
+  <!-- ========================================== -->
+  <!-- 2. CABEÇALHO & MENU SUPERIOR               -->
   <!-- ========================================== -->
   <div id="app-container" class="hidden flex-1 flex flex-col">
     <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-xl">
@@ -160,7 +160,7 @@
         </div>
       </div>
 
-      <!-- Barra de Navegação Horizontal Estilo Painel de Controle (Vídeo) -->
+      <!-- Barra de Navegação Horizontal -->
       <div class="w-full bg-[#030712] py-4 px-4 border-t border-slate-800/60 overflow-hidden relative">
         <div class="max-w-5xl mx-auto relative z-10">
           <div class="flex items-center gap-2 mb-3 px-1">
@@ -335,22 +335,22 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TELA: PAGAMENTO PIX (FOTO 2 / CARTAZ)      -->
+      <!-- TELA: PAGAMENTO PIX (LOCAÇÃO & AVULSO)     -->
       <!-- ========================================== -->
       <section id="view-payment" class="app-view hidden max-w-lg mx-auto space-y-4 pb-20">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 text-center shadow-2xl relative overflow-hidden">
           <div class="absolute -top-10 -right-10 w-36 h-36 bg-orange-500/20 rounded-full blur-[70px]"></div>
 
           <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
-            <button onclick="navigate('rental')" class="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1">
+            <button onclick="cancelPaymentScreen()" class="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1">
               <i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar
             </button>
-            <span class="text-xs font-black uppercase text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/30">
+            <span id="payment-status-badge" class="text-xs font-black uppercase text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/30">
               Aguardando Pagamento
             </span>
           </div>
 
-          <h2 class="text-2xl font-black text-white italic uppercase">Cobrança da Locação</h2>
+          <h2 id="payment-title" class="text-2xl font-black text-white italic uppercase">Cobrança da Locação</h2>
           <p id="payment-summary-text" class="text-sm text-slate-400 mt-1 mb-3">Tempos Selecionados</p>
 
           <div class="mb-4">
@@ -401,7 +401,7 @@
                 </div>
               </div>
 
-              <div class="mt-3 pt-2 border-t border-slate-100 text-center">
+              <div id="custom-poster-upload-area" class="mt-3 pt-2 border-t border-slate-100 text-center">
                 <label class="cursor-pointer text-[11px] text-orange-600 hover:text-orange-700 font-bold inline-flex items-center gap-1">
                   <i data-lucide="upload" class="w-3.5 h-3.5"></i> Usar Foto 2 da Minha Galeria
                   <input type="file" accept="image/*" class="hidden" onchange="uploadCustomPixPoster(event)">
@@ -434,12 +434,12 @@
           </div>
 
           <div class="mt-5 space-y-2.5">
-            <button onclick="confirmPaymentAndRelease()" class="w-full bg-gradient-to-r from-green-600 via-emerald-500 to-green-600 hover:from-green-500 hover:to-emerald-400 text-white font-black py-4 rounded-2xl uppercase tracking-wider text-base flex items-center justify-center gap-2.5 shadow-[0_0_25px_rgba(34,197,94,0.4)] transition-all">
+            <button id="payment-confirm-btn" onclick="confirmPaymentAndRelease()" class="w-full bg-gradient-to-r from-green-600 via-emerald-500 to-green-600 hover:from-green-500 hover:to-emerald-400 text-white font-black py-4 rounded-2xl uppercase tracking-wider text-base flex items-center justify-center gap-2.5 shadow-[0_0_25px_rgba(34,197,94,0.4)] transition-all">
               <i data-lucide="check-circle" class="w-6 h-6"></i>
-              Pagamento Confirmado • Liberar
+              <span id="payment-confirm-btn-text">Pagamento Confirmado • Liberar</span>
             </button>
-            <button onclick="navigate('rental')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3 rounded-xl uppercase text-xs tracking-wider transition-colors">
-              Cancelar e Escolher Outros
+            <button id="payment-cancel-btn" onclick="cancelPaymentScreen()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold py-3 rounded-xl uppercase text-xs tracking-wider transition-colors">
+              Cancelar e Voltar
             </button>
           </div>
         </div>
@@ -470,7 +470,6 @@
       <!-- TELA: GERENCIAR FROTA (CADASTRAR/EDITAR)   -->
       <!-- ========================================== -->
       <section id="view-fleet" class="app-view hidden space-y-6">
-        <!-- Formulário Adicionar / Editar -->
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-xl relative" id="fleet-form-card">
           <div class="flex items-center justify-between mb-4">
             <h3 id="fleet-form-title" class="font-bold text-base text-slate-200 flex items-center gap-2">
@@ -485,7 +484,6 @@
             <input type="hidden" id="trike-edit-id" value="" />
 
             <div class="flex flex-col sm:flex-row items-center gap-4">
-              <!-- Upload / Foto do Carrinho -->
               <label class="cursor-pointer group flex-shrink-0 flex flex-col items-center">
                 <div class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-700 group-hover:border-cyan-400 bg-slate-950 flex items-center justify-center overflow-hidden relative shadow-inner">
                   <img id="trike-preview-img" src="" alt="Foto" class="hidden w-full h-full object-cover" />
@@ -498,7 +496,6 @@
                 <span class="text-[10px] text-cyan-400 mt-1 font-semibold">Tirar ou escolher foto</span>
               </label>
 
-              <!-- Nome / Identificação -->
               <div class="flex-1 w-full space-y-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Nome e Cor do Carrinho</label>
@@ -519,7 +516,6 @@
           </form>
         </div>
 
-        <!-- Lista de Carrinhos Cadastrados -->
         <div>
           <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Carrinhos na Frota (<span id="fleet-total-badge">0</span>)</h3>
           <div id="fleet-manage-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-20">
@@ -592,7 +588,6 @@
           </div>
         </div>
 
-        <!-- Botões para abrir as Caixas Flutuantes -->
         <div class="grid grid-cols-1 gap-4">
           <button onclick="openModal('modal-payments')" class="w-full bg-slate-900 border border-slate-800 hover:border-orange-500/40 p-5 rounded-3xl shadow-xl flex items-center justify-between transition-all group">
             <span class="font-bold text-base text-slate-200 flex items-center gap-3">
@@ -615,7 +610,6 @@
           </button>
         </div>
 
-        <!-- Estatísticas por Carrinho (GRÁFICO DE PIZZA ESTILIZADO) -->
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-xl">
           <h3 class="font-bold text-base text-slate-200 mb-6 flex items-center gap-2">
             <i data-lucide="pie-chart" class="w-5 h-5 text-cyan-400"></i> Desempenho por Carrinho
@@ -625,7 +619,6 @@
           </div>
         </div>
 
-        <!-- Botão Fechar Caixa -->
         <div class="bg-slate-900 border border-slate-800 p-6 rounded-3xl text-center space-y-3">
           <div class="w-12 h-12 bg-red-500/10 text-red-400 rounded-2xl flex items-center justify-center mx-auto">
             <i data-lucide="lock" class="w-6 h-6"></i>
@@ -643,8 +636,6 @@
       <!-- ========================================== -->
       <!-- MODAIS (CAIXAS FLUTUANTES)                 -->
       <!-- ========================================== -->
-      
-      <!-- Modal: Formas de Pagamento -->
       <div id="modal-payments" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm transition-opacity">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 relative">
           <button onclick="closeModal('modal-payments')" class="absolute top-4 right-4 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 p-1.5 rounded-xl transition-colors">
@@ -673,7 +664,6 @@
         </div>
       </div>
 
-      <!-- Modal: Histórico de Fechamentos -->
       <div id="modal-history" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm transition-opacity">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 relative flex flex-col max-h-[80vh]">
           <div class="flex items-center justify-between mb-5">
@@ -691,7 +681,6 @@
         </div>
       </div>
 
-      <!-- Modal: Detalhes do Fechamento Específico -->
       <div id="modal-history-detail" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm transition-opacity">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 relative flex flex-col max-h-[90vh]">
           <div class="flex items-center justify-between mb-4">
@@ -743,13 +732,14 @@
     }
 
     const PRICE_PER_TRIKE = 10.00;
+    const PRICE_PER_MINUTE = 1.00; // R$ 1,00 por minuto andado na devolução antecipada
 
     // --- 2. DADOS PADRÃO ---
     const DEFAULT_TRIKES = [
-      { id: 1, name: "Carrinho 1 (Vermelho Xtreme)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(1)", status: "available", endTime: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
-      { id: 2, name: "Carrinho 2 (Amarelo Graffiti)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(2)", status: "available", endTime: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
-      { id: 3, name: "Carrinho 3 (Azul Camuflado)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(3)", status: "available", endTime: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
-      { id: 4, name: "Carrinho 4 (Fogo & Gelo)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(4)", status: "available", endTime: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null }
+      { id: 1, name: "Carrinho 1 (Vermelho Xtreme)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(1)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
+      { id: 2, name: "Carrinho 2 (Amarelo Graffiti)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(2)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
+      { id: 3, name: "Carrinho 3 (Azul Camuflado)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(3)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
+      { id: 4, name: "Carrinho 4 (Fogo & Gelo)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(4)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null }
     ];
 
     const DEFAULT_USERS = [
@@ -777,9 +767,12 @@
     let selectedTrikesData = {}; 
     let tempTrikePhoto = null;
     
+    // Estado para cobrança de devolução antecipada
+    let earlyReturnBilling = null; // { trikeId, trikeName, minutesWalked, amountToPay }
+    
     let trikesChartInstance = null;
 
-    // --- SISTEMA DE WAKELOCK (Impede tela de desligar) ---
+    // --- SISTEMA DE WAKELOCK ---
     let wakeLock = null;
     async function requestWakeLock() {
       try {
@@ -906,7 +899,6 @@
       
       document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
 
-      // Reseta todas as abas
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.classList.remove('border-cyan-500/50', 'bg-slate-800/80', 'shadow-[0_0_15px_rgba(6,182,212,0.25)]');
         btn.classList.add('border-slate-800/60', 'bg-[#0a0f1c]');
@@ -920,7 +912,6 @@
       const targetView = document.getElementById(`view-${viewName}`);
       if (targetView) targetView.classList.remove('hidden');
 
-      // Aplica efeito na aba ativa
       const activeNav = document.getElementById(`nav-${viewName}`);
       if (activeNav) {
         activeNav.classList.remove('border-slate-800/60', 'bg-[#0a0f1c]');
@@ -1121,6 +1112,38 @@
       renderRentalSelection();
     }
 
+    function getCurrentPaymentAmount() {
+      if (earlyReturnBilling) {
+        return earlyReturnBilling.amountToPay;
+      }
+      if (selectedTrikeIds.length > 0) {
+        return selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0);
+      }
+      return PRICE_PER_TRIKE;
+    }
+
+    function updatePixQrDisplay(amount) {
+      const imgEl = document.getElementById('pix-qr-image');
+      const uploadArea = document.getElementById('custom-poster-upload-area');
+      if (!imgEl) return;
+
+      // Na devolução antecipada com valor fracionado/dinâmico, gera o QR Code oficial do PIX com o valor exato
+      if (earlyReturnBilling) {
+        const pixPayload = encodeURIComponent(getOfficialPixPayload(amount));
+        imgEl.onerror = null;
+        imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=2&data=${pixPayload}`;
+        if (uploadArea) uploadArea.classList.add('hidden');
+      } else {
+        if (uploadArea) uploadArea.classList.remove('hidden');
+        if (customPixPoster) {
+          imgEl.src = customPixPoster;
+        } else {
+          imgEl.onerror = function() { handleQrCodeImageError(this); };
+          imgEl.src = "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/image_8929c9.jpg.jpeg";
+        }
+      }
+    }
+
     function selectPaymentMethod(method) {
       currentPaymentMethod = method;
       const pixBtn = document.getElementById('pay-method-pix');
@@ -1141,12 +1164,15 @@
         pixBtn.className = "py-2.5 px-3 rounded-xl font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all bg-orange-500 text-white shadow";
         pixCont.classList.remove('hidden');
         altCont.classList.add('hidden');
+        updatePixQrDisplay(getCurrentPaymentAmount());
       } else if (method === 'money') {
         moneyBtn.className = "py-2.5 px-3 rounded-xl font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all bg-emerald-600 text-white shadow";
         pixCont.classList.add('hidden');
         altCont.classList.remove('hidden');
         altTitle.innerText = "Recebimento em Dinheiro";
-        altDesc.innerText = "Receba a quantia em espécie com o cliente antes de liberar os carrinhos.";
+        altDesc.innerText = earlyReturnBilling 
+          ? "Receba a quantia proporcional em espécie antes de finalizar a devolução."
+          : "Receba a quantia em espécie com o cliente antes de liberar os carrinhos.";
         altIcon.innerHTML = '<i data-lucide="banknote" class="w-6 h-6 text-emerald-400"></i>';
       } else if (method === 'card') {
         cardBtn.className = "py-2.5 px-3 rounded-xl font-bold text-xs uppercase flex items-center justify-center gap-1.5 transition-all bg-cyan-600 text-white shadow";
@@ -1164,11 +1190,26 @@
         showToast("Selecione ao menos 1 carrinho!", "error");
         return;
       }
+      earlyReturnBilling = null;
       const totalAmount = selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0);
+      
+      document.getElementById('payment-title').innerText = "Cobrança da Locação";
+      document.getElementById('payment-status-badge').innerText = "Aguardando Pagamento";
       document.getElementById('payment-total-value').innerText = `R$ ${totalAmount.toFixed(2)}`;
       document.getElementById('payment-summary-text').innerText = `${selectedTrikeIds.length} Carrinho(s) • Tempos Personalizados`;
+      document.getElementById('payment-confirm-btn-text').innerText = "Pagamento Confirmado • Liberar";
+      
       selectPaymentMethod('pix');
       navigate('payment');
+    }
+
+    function cancelPaymentScreen() {
+      if (earlyReturnBilling) {
+        earlyReturnBilling = null;
+        navigate('active');
+      } else {
+        navigate('rental');
+      }
     }
 
     function copyPixKey(key) {
@@ -1185,7 +1226,51 @@
       initAudio();
       const now = Date.now();
       const operatorName = currentUser ? currentUser.name : 'Operador';
+
+      // FLUXO 1: Confirmação de pagamento de Devolução Antecipada (Abate o valor inicial e registra o valor real no caixa)
+      if (earlyReturnBilling) {
+        const { trikeId, minutesWalked, amountToPay } = earlyReturnBilling;
+        const targetTrike = trikes.find(t => t.id === trikeId);
+
+        if (targetTrike) {
+          const prevPaid = targetTrike.lastPaidAmount || 0;
+          const prevMethod = targetTrike.lastPaymentMethod || 'pix';
+          const prevDuration = targetTrike.rentedDuration || 0;
+
+          // Abate do caixa o valor que havia sido lançado anteriormente para este carrinho
+          dailyRevenue = Math.max(0, (dailyRevenue - prevPaid) + amountToPay);
+          dailyByPayment[prevMethod] = Math.max(0, (dailyByPayment[prevMethod] || 0) - prevPaid);
+          dailyByPayment[currentPaymentMethod] = (dailyByPayment[currentPaymentMethod] || 0) + amountToPay;
+
+          // Atualiza o carrinho substituindo os minutos e faturamento lançados na entrada pelos reais
+          trikes = trikes.map(t => {
+            if (t.id === trikeId) {
+              delete alertState[trikeId];
+              return {
+                ...t,
+                status: 'available',
+                startTime: null,
+                endTime: null,
+                rentedDuration: 0,
+                lastPaidAmount: 0,
+                lastPaymentMethod: 'pix',
+                rentedBy: null,
+                totalMinutes: Math.max(0, (t.totalMinutes || 0) - prevDuration) + minutesWalked,
+                totalRevenue: Math.max(0, (t.totalRevenue || 0) - prevPaid) + amountToPay
+              };
+            }
+            return t;
+          });
+        }
+
+        saveState();
+        showToast(`Cobrança de R$ ${amountToPay.toFixed(2)} (${minutesWalked} min) lançada no caixa!`, 'success');
+        earlyReturnBilling = null;
+        navigate('active');
+        return;
+      }
       
+      // FLUXO 2: Liberação normal de locação
       const totalAmount = selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0);
 
       trikes = trikes.map(t => {
@@ -1196,7 +1281,11 @@
           return {
             ...t,
             status: 'in-use',
+            startTime: now,
             endTime: now + timeMs,
+            rentedDuration: timeMin,
+            lastPaidAmount: price,
+            lastPaymentMethod: currentPaymentMethod,
             totalRentals: (t.totalRentals || 0) + 1,
             totalMinutes: (t.totalMinutes || 0) + timeMin,
             totalRevenue: (t.totalRevenue || 0) + price,
@@ -1269,6 +1358,8 @@
             ...t,
             status: 'in-use',
             endTime: baseTime + (extraMinutes * 60 * 1000),
+            rentedDuration: (t.rentedDuration || 0) + extraMinutes,
+            lastPaidAmount: (t.lastPaidAmount || 0) + extraValue,
             totalMinutes: (t.totalMinutes || 0) + extraMinutes,
             totalRevenue: (t.totalRevenue || 0) + extraValue
           };
@@ -1314,6 +1405,10 @@
         const secs = Math.floor((remaining % 60000) / 1000);
         const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
         
+        // Calcula minutos andados até o momento para exibir no botão/card
+        const elapsedMs = t.startTime ? Math.max(0, now - t.startTime) : 0;
+        const walkedMins = Math.max(1, Math.ceil(elapsedMs / 60000));
+
         const isUrgent = remaining <= 60000 && remaining > 0;
         const isOver = remaining === 0;
 
@@ -1335,13 +1430,14 @@
                 <img src="${t.image || 'https://placehold.co/100x100/0f172a/06b6d4?text=Trike'}" alt="${t.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100/0f172a/06b6d4?text=Trike'"/>
               </div>
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-[10px] font-black uppercase tracking-wider ${isOver ? 'text-red-400' : 'text-slate-400'}">
                     ${isOver ? 'TEMPO ESGOTADO' : 'CORRENDO'}
                   </span>
+                  ${!isOver ? `<span class="text-[10px] text-orange-400 bg-orange-950/60 px-1.5 py-0.5 rounded border border-orange-800/60 font-bold">Andado: ${walkedMins} min (R$ ${walkedMins.toFixed(2)})</span>` : ''}
                   ${t.rentedBy ? `<span class="text-[10px] text-cyan-400 bg-cyan-950 px-1.5 py-0.5 rounded border border-cyan-800">Op: ${t.rentedBy}</span>` : ''}
                 </div>
-                <h4 class="text-base font-bold text-white">${t.name}</h4>
+                <h4 class="text-base font-bold text-white mt-0.5">${t.name}</h4>
                 <div class="text-2xl font-black font-mono tracking-wider ${timerColor} mt-0.5">
                   ${isOver ? '00:00 - RECOLHER' : timeStr}
                 </div>
@@ -1356,7 +1452,7 @@
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i> 10 min
               </button>
               <button onclick="stopRentalEarly(${t.id})" class="bg-slate-950 hover:bg-red-950/40 border border-slate-700 hover:border-red-500 text-slate-300 hover:text-red-400 font-bold py-2.5 px-3.5 rounded-xl text-xs uppercase flex items-center gap-1.5 transition-all">
-                <i data-lucide="stop-circle" class="w-4 h-4 text-red-400"></i> Devolver
+                <i data-lucide="stop-circle" class="w-4 h-4 text-red-400"></i> ${isOver ? 'Devolver' : `Devolver (R$ ${walkedMins})`}
               </button>
             </div>
           </div>
@@ -1367,12 +1463,43 @@
     }
 
     function stopRentalEarly(trikeId) {
-      trikes = trikes.map(t => {
-        if (t.id === trikeId) {
+      const t = trikes.find(x => x.id === trikeId);
+      if (!t) return;
+
+      const now = Date.now();
+      const remaining = t.endTime ? Math.max(0, t.endTime - now) : 0;
+
+      // Se devolveu ANTES do tempo acabar (remaining > 0), abre cobrança proporcional (R$ 1,00 por minuto andado)
+      if (remaining > 0) {
+        const elapsedMs = t.startTime ? Math.max(1000, now - t.startTime) : 60000;
+        const minutesWalked = Math.max(1, Math.ceil(elapsedMs / 60000));
+        const amountToPay = minutesWalked * PRICE_PER_MINUTE;
+
+        earlyReturnBilling = {
+          trikeId: t.id,
+          trikeName: t.name,
+          minutesWalked: minutesWalked,
+          amountToPay: amountToPay
+        };
+
+        document.getElementById('payment-title').innerText = "Devolução Antecipada";
+        document.getElementById('payment-status-badge').innerText = "Cobrança Proporcional";
+        document.getElementById('payment-total-value').innerText = `R$ ${amountToPay.toFixed(2)}`;
+        document.getElementById('payment-summary-text').innerText = `${t.name} • ${minutesWalked} min andado(s) (abate R$ ${(t.lastPaidAmount || 0).toFixed(2)} anterior)`;
+        document.getElementById('payment-confirm-btn-text').innerText = "Confirmar Pagamento e Liberar";
+
+        selectPaymentMethod('pix');
+        navigate('payment');
+        return;
+      }
+
+      // Se o tempo já havia esgotado (00:00), apenas finaliza e libera o carrinho
+      trikes = trikes.map(item => {
+        if (item.id === trikeId) {
           delete alertState[trikeId];
-          return { ...t, status: 'available', endTime: null, rentedBy: null };
+          return { ...item, status: 'available', startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', rentedBy: null };
         }
-        return t;
+        return item;
       });
       saveState();
       showToast("Carrinho devolvido e liberado!", "info");
@@ -1416,7 +1543,7 @@
     }
 
     function copyPixCode() {
-      let totalAmount = selectedTrikeIds.length > 0 ? selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0) : PRICE_PER_TRIKE;
+      const totalAmount = getCurrentPaymentAmount();
       const pixPayload = getOfficialPixPayload(totalAmount);
       const tempInput = document.createElement("textarea");
       tempInput.value = pixPayload;
@@ -1424,16 +1551,16 @@
       tempInput.select();
       document.execCommand("copy");
       document.body.removeChild(tempInput);
-      showToast("Código Pix Copia e Cola copiado!", "success");
+      showToast(`Código Pix de R$ ${totalAmount.toFixed(2)} copiado!`, "success");
     }
 
     function handleQrCodeImageError(imgElement) {
-      if (customPixPoster) {
+      if (customPixPoster && !earlyReturnBilling) {
         imgElement.src = customPixPoster;
         return;
       }
       imgElement.onerror = null;
-      let totalAmount = selectedTrikeIds.length > 0 ? selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0) : PRICE_PER_TRIKE;
+      const totalAmount = getCurrentPaymentAmount();
       const pixPayload = encodeURIComponent(getOfficialPixPayload(totalAmount));
       imgElement.src = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=2&data=${pixPayload}`;
     }
@@ -1491,7 +1618,11 @@
           name: name,
           image: tempTrikePhoto || "https://placehold.co/400x300/020617/06b6d4?text=Novo+Trike",
           status: 'available',
+          startTime: null,
           endTime: null,
+          rentedDuration: 0,
+          lastPaidAmount: 0,
+          lastPaymentMethod: 'pix',
           totalRentals: 0,
           totalMinutes: 0,
           totalRevenue: 0
@@ -1820,7 +1951,6 @@
       const now = new Date();
       const dateFormatted = `${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 
-      // NOVA LÓGICA: Salva a "fotografia" do desempenho dos carrinhos antes de zerar o caixa.
       const shiftTrikes = trikes
         .filter(t => t.totalRentals > 0)
         .map(t => ({
@@ -1839,7 +1969,7 @@
         money: dailyByPayment.money || 0,
         card: dailyByPayment.card || 0,
         closedBy: currentUser ? currentUser.name : 'Marrison Carlos',
-        shiftTrikes: shiftTrikes // Vinculado a este fechamento
+        shiftTrikes: shiftTrikes
       });
 
       showToast(`Caixa fechado! Total: R$ ${dailyRevenue.toFixed(2)} (${dailyRentals} corridas)`, "success");
@@ -1854,7 +1984,6 @@
       renderReports();
     }
 
-    // --- NOVA FUNÇÃO: Mostrar Detalhes Específicos e Gráfico de um Fechamento Histórico ---
     let historyDetailChartInstance = null;
 
     function showHistoryDetails(historyId) {
