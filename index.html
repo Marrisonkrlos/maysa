@@ -407,30 +407,46 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TELA: NA PISTA (CRONÔMETRO + BOTÃO SYNC)   -->
+      <!-- TELA: NA PISTA (CRONÔMETRO + FINALIZADAS)  -->
       <!-- ========================================== -->
-      <section id="view-active" class="app-view hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-black uppercase italic text-white flex items-center gap-2">
-              <i data-lucide="timer" class="w-6 h-6 text-cyan-400"></i> Monitoramento na Pista
-            </h2>
-            <p class="text-xs text-slate-400">Acompanhe os carrinhos ativos na corrida</p>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <!-- BOTÃO ATUALIZAR BANCO NA ABA PISTA -->
-            <button onclick="manualSyncDatabaseFromTrack()" id="btn-track-sync" class="bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md transition-all">
-              <i data-lucide="refresh-cw" id="icon-track-sync" class="w-4 h-4"></i>
-              <span>Atualizar Banco</span>
-            </button>
+      <section id="view-active" class="app-view hidden space-y-6 pb-20">
+        <!-- Parte 1: Carrinhos Rodando Agora -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-black uppercase italic text-white flex items-center gap-2">
+                <i data-lucide="timer" class="w-6 h-6 text-cyan-400"></i> Monitoramento na Pista
+              </h2>
+              <p class="text-xs text-slate-400">Acompanhe os carrinhos ativos na corrida</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="manualSyncDatabaseFromTrack()" id="btn-track-sync" class="bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md transition-all">
+                <i data-lucide="refresh-cw" id="icon-track-sync" class="w-4 h-4"></i>
+                <span>Atualizar Banco</span>
+              </button>
 
-            <button onclick="navigate('rental')" class="bg-cyan-600/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-600/30 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1 transition-all">
-              <i data-lucide="plus" class="w-4 h-4"></i> Mais Aluguel
-            </button>
+              <button onclick="navigate('rental')" class="bg-cyan-600/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-600/30 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1 transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i> Mais Aluguel
+              </button>
+            </div>
           </div>
+
+          <div id="active-rentals-list" class="space-y-3"></div>
         </div>
 
-        <div id="active-rentals-list" class="space-y-3 pb-20"></div>
+        <!-- Parte 2: Locações Finalizadas no Dia (Com exclusão e estorno do caixa) -->
+        <div class="pt-4 border-t border-slate-800/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-black uppercase italic text-slate-200 flex items-center gap-2">
+                <i data-lucide="history" class="w-5 h-5 text-orange-400"></i> Locações do Turno (<span id="today-logs-count">0</span>)
+              </h3>
+              <p class="text-[11px] text-slate-400">Apague alguma corrida para estornar automaticamente o valor e o tempo do caixa</p>
+            </div>
+          </div>
+
+          <div id="completed-rentals-list" class="space-y-2.5"></div>
+        </div>
       </section>
 
       <!-- ========================================== -->
@@ -681,10 +697,10 @@
 
     // --- 2. DADOS PADRÃO ---
     const DEFAULT_TRIKES = [
-      { id: 1, name: "Carrinho 1 (Vermelho Xtreme)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(1)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
-      { id: 2, name: "Carrinho 2 (Amarelo Graffiti)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(2)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
-      { id: 3, name: "Carrinho 3 (Azul Camuflado)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(3)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
-      { id: 4, name: "Carrinho 4 (Fogo & Gelo)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(4)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null }
+      { id: 1, name: "Carrinho 1 (Vermelho Xtreme)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(1)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', currentRentalLogId: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
+      { id: 2, name: "Carrinho 2 (Amarelo Graffiti)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(2)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', currentRentalLogId: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
+      { id: 3, name: "Carrinho 3 (Azul Camuflado)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(3)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', currentRentalLogId: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null },
+      { id: 4, name: "Carrinho 4 (Fogo & Gelo)", image: "https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/carrinho%20(4)", status: "available", startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', currentRentalLogId: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0, rentedBy: null }
     ];
 
     const DEFAULT_USERS = [
@@ -700,6 +716,7 @@
     let dailyRentals = parseInt(localStorage.getItem('dt_rentals')) || 0;
     let dailyByPayment = JSON.parse(localStorage.getItem('dt_by_payment')) || { pix: 0, money: 0, card: 0 };
     let registerHistory = JSON.parse(localStorage.getItem('dt_reg_history')) || [];
+    let rentalLogs = JSON.parse(localStorage.getItem('dt_rental_logs')) || []; // Histórico detalhado de cada locação do turno
     
     let currentPaymentMethod = 'pix';
     let customPixPoster = localStorage.getItem('dt_custom_pix') || null;
@@ -811,6 +828,7 @@
       localStorage.setItem('dt_rentals', dailyRentals.toString());
       localStorage.setItem('dt_by_payment', JSON.stringify(dailyByPayment));
       localStorage.setItem('dt_reg_history', JSON.stringify(registerHistory));
+      localStorage.setItem('dt_rental_logs', JSON.stringify(rentalLogs));
       localStorage.setItem('dt_cloud_ts', lastCloudTimestamp.toString());
       if (customPixPoster) localStorage.setItem('dt_custom_pix', customPixPoster);
       if (currentUser) {
@@ -820,8 +838,6 @@
       }
     }
 
-    // --- ENVIO OTIMIZADO E NÃO-BLOQUEANTE PARA O SUPABASE ---
-    // Remove imagens Base64 gigantes antes de mandar para a nuvem para o pacote ficar leve (< 5KB) e subir em milissegundos
     function getLightweightTrikesForCloud() {
       return trikes.map(t => {
         const isBase64 = t.image && t.image.startsWith('data:image');
@@ -854,6 +870,7 @@
         dailyRentals,
         dailyByPayment,
         registerHistory,
+        rentalLogs,
         updatedAt: nowTs
       };
 
@@ -893,7 +910,6 @@
       const prevRevenue = dailyRevenue;
       const prevHistoryLen = registerHistory.length;
 
-      // Preserva fotos locais em base64 caso o carrinho já exista no aparelho
       if (Array.isArray(payload.trikes)) {
         const localImagesMap = {};
         trikes.forEach(lt => {
@@ -912,6 +928,7 @@
       dailyRentals = typeof payload.dailyRentals === 'number' ? payload.dailyRentals : 0;
       dailyByPayment = payload.dailyByPayment || { pix: 0, money: 0, card: 0 };
       registerHistory = Array.isArray(payload.registerHistory) ? payload.registerHistory : [];
+      rentalLogs = Array.isArray(payload.rentalLogs) ? payload.rentalLogs : [];
 
       saveLocalCacheOnly();
 
@@ -978,7 +995,6 @@
       }
     }
 
-    // BOTÃO MANUAL NA ABA PISTA
     async function manualSyncDatabaseFromTrack() {
       const btn = document.getElementById('btn-track-sync');
       const icon = document.getElementById('icon-track-sync');
@@ -1013,7 +1029,7 @@
       toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
       setTimeout(() => {
         toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-      }, 2500);
+      }, 2800);
     }
 
     function navigate(viewName) {
@@ -1047,7 +1063,6 @@
       refreshCurrentView();
       lucide.createIcons();
 
-      // Busca silenciosa em segundo plano sem travar a troca de aba
       if (viewName === 'active' || viewName === 'reports' || viewName === 'dashboard') {
         fetchFromSupabase(true, false);
       }
@@ -1059,7 +1074,6 @@
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    // --- LOGIN INSTANTÂNEO (SEM ESPERAR INTERNET PARA ENTRAR) ---
     function handleLogin(e) {
       e.preventDefault();
       initAudio();
@@ -1068,19 +1082,16 @@
       const p = document.getElementById('login-pass').value.trim();
       const errEl = document.getElementById('login-error');
 
-      // 1. Verifica imediatamente no cache local / usuários padrão (0ms)
       const foundLocal = users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
       if (foundLocal) {
         currentUser = foundLocal;
         saveLocalCacheOnly();
         initApp();
         showToast(`Bem-vindo, ${foundLocal.name}!`, 'success');
-        // Sincroniza dados da nuvem em segundo plano logo após entrar
         fetchFromSupabase(true, true);
         return;
       }
 
-      // 2. Se não achou no cache local (ex: usuário recém-criado em outro celular), busca na nuvem
       const btn = document.getElementById('login-submit-btn');
       if (btn) { btn.disabled = true; btn.innerText = "Verificando..."; }
 
@@ -1354,11 +1365,12 @@
       showToast("Chave PIX copiada!", "success");
     }
 
-    // --- LIBERAÇÃO INSTANTÂNEA (OTIMISTIC UI: 0ms DE ESPERA) ---
+    // --- LIBERAÇÃO INSTANTÂNEA + REGISTRO NO HISTÓRICO DE LOCAÇÕES DO TURNO ---
     function confirmPaymentAndRelease() {
       initAudio();
       const now = Date.now();
       const operatorName = currentUser ? currentUser.name : 'Operador';
+      const timeFormatted = new Date(now).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
       if (earlyReturnBilling) {
         const { trikeId, minutesWalked, amountToPay } = earlyReturnBilling;
@@ -1368,10 +1380,28 @@
           const prevPaid = targetTrike.lastPaidAmount || 0;
           const prevMethod = targetTrike.lastPaymentMethod || 'pix';
           const prevDuration = targetTrike.rentedDuration || 0;
+          const logId = targetTrike.currentRentalLogId;
 
           dailyRevenue = Math.max(0, (dailyRevenue - prevPaid) + amountToPay);
           dailyByPayment[prevMethod] = Math.max(0, (dailyByPayment[prevMethod] || 0) - prevPaid);
           dailyByPayment[currentPaymentMethod] = (dailyByPayment[currentPaymentMethod] || 0) + amountToPay;
+
+          // Atualiza o log desta locação com o tempo e valor reais da devolução antecipada
+          if (logId) {
+            rentalLogs = rentalLogs.map(log => {
+              if (log.id === logId) {
+                return {
+                  ...log,
+                  minutes: minutesWalked,
+                  amount: amountToPay,
+                  paymentMethod: currentPaymentMethod,
+                  status: 'finalizada',
+                  note: 'Devolução antecipada'
+                };
+              }
+              return log;
+            });
+          }
 
           trikes = trikes.map(t => {
             if (t.id === trikeId) {
@@ -1384,6 +1414,7 @@
                 rentedDuration: 0,
                 lastPaidAmount: 0,
                 lastPaymentMethod: 'pix',
+                currentRentalLogId: null,
                 rentedBy: null,
                 totalMinutes: Math.max(0, (t.totalMinutes || 0) - prevDuration) + minutesWalked,
                 totalRevenue: Math.max(0, (t.totalRevenue || 0) - prevPaid) + amountToPay
@@ -1403,11 +1434,27 @@
       const countReleased = selectedTrikeIds.length;
       const totalAmount = selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0);
 
-      trikes = trikes.map(t => {
+      trikes = trikes.map((t, index) => {
         if (selectedTrikeIds.includes(t.id)) {
           const timeMin = selectedTrikesData[t.id].time;
           const price = selectedTrikesData[t.id].price;
           const timeMs = timeMin * 60 * 1000;
+          const newLogId = `${now}_${t.id}_${index}`;
+
+          // Grava esta locação na lista do turno para acompanhamento e possível exclusão
+          rentalLogs.push({
+            id: newLogId,
+            trikeId: t.id,
+            trikeName: t.name,
+            minutes: timeMin,
+            amount: price,
+            paymentMethod: currentPaymentMethod,
+            operator: operatorName,
+            timeStr: timeFormatted,
+            status: 'em-curso',
+            note: ''
+          });
+
           return {
             ...t,
             status: 'in-use',
@@ -1416,6 +1463,7 @@
             rentedDuration: timeMin,
             lastPaidAmount: price,
             lastPaymentMethod: currentPaymentMethod,
+            currentRentalLogId: newLogId,
             totalRentals: (t.totalRentals || 0) + 1,
             totalMinutes: (t.totalMinutes || 0) + timeMin,
             totalRevenue: (t.totalRevenue || 0) + price,
@@ -1432,11 +1480,60 @@
       selectedTrikeIds = [];
       selectedTrikesData = {};
 
-      // Muda de tela e inicia o cronômetro IMEDIATAMENTE (sem aguardar resposta HTTP)
       navigate('active');
       showToast(`${countReleased} Carrinho(s) Liberado(s)!`, 'success');
+      pushStateToCloudInBackground();
+    }
 
-      // Envia para a nuvem em segundo plano
+    // --- EXCLUIR LOCAÇÃO DO TURNO (ESTORNA DO CAIXA E LIBERA O CARRINHO SE ESTIVER RODANDO) ---
+    function deleteRentalLog(logId) {
+      const log = rentalLogs.find(x => x.id === logId);
+      if (!log) return;
+
+      const confirmMsg = `Deseja APAGAR esta locação e ESTORNAR do caixa?
+
+• ${log.trikeName}
+• Tempo: ${log.minutes} min
+• Valor a abater do caixa: R$ ${log.amount.toFixed(2)}
+
+Se o carrinho ainda estiver na pista, ele será liberado.`;
+      if (!confirm(confirmMsg)) return;
+
+      // 1. Abate o valor total do caixa e da forma de pagamento específica
+      dailyRevenue = Math.max(0, dailyRevenue - (log.amount || 0));
+      dailyRentals = Math.max(0, dailyRentals - 1);
+      const pm = log.paymentMethod || 'pix';
+      dailyByPayment[pm] = Math.max(0, (dailyByPayment[pm] || 0) - (log.amount || 0));
+
+      // 2. Abate os minutos, valor e corrida das estatísticas do carrinho (e libera se ainda estiver rodando)
+      trikes = trikes.map(t => {
+        if (t.id === log.trikeId) {
+          const isSameActiveRental = (t.status === 'in-use' && t.currentRentalLogId === log.id);
+          if (isSameActiveRental) {
+            delete alertState[t.id];
+          }
+          return {
+            ...t,
+            status: isSameActiveRental ? 'available' : t.status,
+            startTime: isSameActiveRental ? null : t.startTime,
+            endTime: isSameActiveRental ? null : t.endTime,
+            rentedDuration: isSameActiveRental ? 0 : t.rentedDuration,
+            lastPaidAmount: isSameActiveRental ? 0 : t.lastPaidAmount,
+            currentRentalLogId: isSameActiveRental ? null : t.currentRentalLogId,
+            rentedBy: isSameActiveRental ? null : t.rentedBy,
+            totalRentals: Math.max(0, (t.totalRentals || 0) - 1),
+            totalMinutes: Math.max(0, (t.totalMinutes || 0) - (log.minutes || 0)),
+            totalRevenue: Math.max(0, (t.totalRevenue || 0) - (log.amount || 0))
+          };
+        }
+        return t;
+      });
+
+      // 3. Remove o registro da lista do turno
+      rentalLogs = rentalLogs.filter(x => x.id !== logId);
+
+      refreshCurrentView();
+      showToast(`Estornado! -R$ ${log.amount.toFixed(2)} e -${log.minutes} min abatidos do caixa.`, "info");
       pushStateToCloudInBackground();
     }
 
@@ -1483,6 +1580,22 @@
         if (t.id === trikeId) {
           const now = Date.now();
           const baseTime = (t.endTime && t.endTime > now) ? t.endTime : now;
+
+          // Atualiza o log da locação atual somando os minutos e valor extras
+          if (t.currentRentalLogId) {
+            rentalLogs = rentalLogs.map(log => {
+              if (log.id === t.currentRentalLogId) {
+                return {
+                  ...log,
+                  minutes: (log.minutes || 0) + extraMinutes,
+                  amount: (log.amount || 0) + extraValue,
+                  note: log.note ? `${log.note} +${extraMinutes}m` : `+${extraMinutes} min extra`
+                };
+              }
+              return log;
+            });
+          }
+
           return {
             ...t,
             status: 'in-use',
@@ -1513,78 +1626,129 @@
 
       if (inUse.length === 0) {
         list.innerHTML = `
-          <div class="bg-slate-900 border border-slate-800 p-10 rounded-3xl text-center">
-            <i data-lucide="timer-off" class="w-12 h-12 text-slate-600 mx-auto mb-2"></i>
-            <h4 class="text-base font-bold text-slate-300">Pista vazia no momento</h4>
-            <p class="text-xs text-slate-500 mt-1">Alugue carrinhos para iniciar os cronômetros. Se liberou em outro aparelho, clique em "Atualizar Banco".</p>
+          <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl text-center">
+            <i data-lucide="timer-off" class="w-10 h-10 text-slate-600 mx-auto mb-2"></i>
+            <h4 class="text-sm font-bold text-slate-300">Pista vazia no momento</h4>
+            <p class="text-xs text-slate-500 mt-1">Alugue carrinhos para iniciar os cronômetros.</p>
           </div>
         `;
-        lucide.createIcons();
+      } else {
+        const now = Date.now();
+        list.innerHTML = inUse.map(t => {
+          const remaining = Math.max(0, t.endTime - now);
+          const mins = Math.floor(remaining / 60000);
+          const secs = Math.floor((remaining % 60000) / 1000);
+          const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+          
+          const elapsedMs = t.startTime ? Math.max(0, now - t.startTime) : 0;
+          const walkedMins = Math.max(1, Math.ceil(elapsedMs / 60000));
+
+          const isUrgent = remaining <= 60000 && remaining > 0;
+          const isOver = remaining === 0;
+
+          let statusClass = "border-slate-800 bg-slate-900";
+          let timerColor = "text-cyan-400";
+
+          if (isUrgent) {
+            statusClass = "border-orange-500/80 bg-orange-950/20";
+            timerColor = "text-orange-400 animate-pulse";
+          } else if (isOver) {
+            statusClass = "border-red-500 bg-red-950/40";
+            timerColor = "text-red-500 animate-ping";
+          }
+
+          return `
+            <div class="p-4 rounded-2xl border-2 ${statusClass} flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg transition-all">
+              <div class="flex items-center gap-3.5">
+                <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-950 flex-shrink-0 border border-slate-700/80">
+                  <img src="${t.image || 'https://placehold.co/100x100/0f172a/06b6d4?text=Trike'}" alt="${t.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100/0f172a/06b6d4?text=Trike'"/>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-[10px] font-black uppercase tracking-wider ${isOver ? 'text-red-400' : 'text-slate-400'}">
+                      ${isOver ? 'TEMPO ESGOTADO' : 'CORRENDO'}
+                    </span>
+                    ${!isOver ? `<span class="text-[10px] text-orange-400 bg-orange-950/60 px-1.5 py-0.5 rounded border border-orange-800/60 font-bold">Andado: ${walkedMins} min (R$ ${walkedMins.toFixed(2)})</span>` : ''}
+                    ${t.rentedBy ? `<span class="text-[10px] text-cyan-400 bg-cyan-950 px-1.5 py-0.5 rounded border border-cyan-800">Op: ${t.rentedBy}</span>` : ''}
+                  </div>
+                  <h4 class="text-base font-bold text-white mt-0.5">${t.name}</h4>
+                  <div class="text-2xl font-black font-mono tracking-wider ${timerColor} mt-0.5">
+                    ${isOver ? '00:00 - RECOLHER' : timeStr}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="extendRentalTime(${t.id}, 5, 5.00)" class="bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-700/60 text-cyan-300 font-bold py-2.5 px-3 rounded-xl text-xs uppercase flex items-center gap-1 transition-all" title="Adicionar 5 minutos (+ R$ 5,00)">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 5 min
+                </button>
+                <button onclick="extendRentalTime(${t.id}, 10, 10.00)" class="bg-orange-950/60 hover:bg-orange-900 border border-orange-700/60 text-orange-300 font-bold py-2.5 px-3 rounded-xl text-xs uppercase flex items-center gap-1 transition-all" title="Adicionar 10 minutos (+ R$ 10,00)">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> 10 min
+                </button>
+                <button onclick="stopRentalEarly(${t.id})" class="bg-slate-950 hover:bg-red-950/40 border border-slate-700 hover:border-red-500 text-slate-300 hover:text-red-400 font-bold py-2.5 px-3.5 rounded-xl text-xs uppercase flex items-center gap-1.5 transition-all">
+                  <i data-lucide="stop-circle" class="w-4 h-4 text-red-400"></i> ${isOver ? 'Devolver' : `Devolver (R$ ${walkedMins})`}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCompletedRentalsList();
+      lucide.createIcons();
+    }
+
+    function renderCompletedRentalsList() {
+      const countEl = document.getElementById('today-logs-count');
+      const listEl = document.getElementById('completed-rentals-list');
+      if (!listEl) return;
+
+      if (countEl) countEl.innerText = rentalLogs.length;
+
+      if (rentalLogs.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-2xl text-center">
+            <p class="text-xs text-slate-500">Nenhuma locação registrada neste turno ainda.</p>
+          </div>
+        `;
         return;
       }
 
-      const now = Date.now();
+      const payLabels = {
+        pix: { text: 'PIX', cls: 'bg-orange-500/15 text-orange-400 border-orange-500/30' },
+        money: { text: 'DINHEIRO', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+        card: { text: 'CARTÃO', cls: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' }
+      };
 
-      list.innerHTML = inUse.map(t => {
-        const remaining = Math.max(0, t.endTime - now);
-        const mins = Math.floor(remaining / 60000);
-        const secs = Math.floor((remaining % 60000) / 1000);
-        const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-        
-        const elapsedMs = t.startTime ? Math.max(0, now - t.startTime) : 0;
-        const walkedMins = Math.max(1, Math.ceil(elapsedMs / 60000));
-
-        const isUrgent = remaining <= 60000 && remaining > 0;
-        const isOver = remaining === 0;
-
-        let statusClass = "border-slate-800 bg-slate-900";
-        let timerColor = "text-cyan-400";
-
-        if (isUrgent) {
-          statusClass = "border-orange-500/80 bg-orange-950/20";
-          timerColor = "text-orange-400 animate-pulse";
-        } else if (isOver) {
-          statusClass = "border-red-500 bg-red-950/40";
-          timerColor = "text-red-500 animate-ping";
-        }
+      listEl.innerHTML = rentalLogs.slice().reverse().map(log => {
+        const isRunning = trikes.some(t => t.status === 'in-use' && t.currentRentalLogId === log.id);
+        const pm = payLabels[log.paymentMethod] || payLabels.pix;
 
         return `
-          <div class="p-4 rounded-2xl border-2 ${statusClass} flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg transition-all">
-            <div class="flex items-center gap-3.5">
-              <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-950 flex-shrink-0 border border-slate-700/80">
-                <img src="${t.image || 'https://placehold.co/100x100/0f172a/06b6d4?text=Trike'}" alt="${t.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/100x100/0f172a/06b6d4?text=Trike'"/>
+          <div class="bg-slate-900 border ${isRunning ? 'border-cyan-800/60' : 'border-slate-800'} p-3.5 rounded-2xl flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-black text-white truncate">${log.trikeName.split(' (')[0]}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${pm.cls}">${pm.text}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${isRunning ? 'bg-orange-500/20 text-orange-300' : 'bg-slate-800 text-slate-400'}">
+                  ${isRunning ? 'Na pista' : 'Finalizada'}
+                </span>
               </div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-[10px] font-black uppercase tracking-wider ${isOver ? 'text-red-400' : 'text-slate-400'}">
-                    ${isOver ? 'TEMPO ESGOTADO' : 'CORRENDO'}
-                  </span>
-                  ${!isOver ? `<span class="text-[10px] text-orange-400 bg-orange-950/60 px-1.5 py-0.5 rounded border border-orange-800/60 font-bold">Andado: ${walkedMins} min (R$ ${walkedMins.toFixed(2)})</span>` : ''}
-                  ${t.rentedBy ? `<span class="text-[10px] text-cyan-400 bg-cyan-950 px-1.5 py-0.5 rounded border border-cyan-800">Op: ${t.rentedBy}</span>` : ''}
-                </div>
-                <h4 class="text-base font-bold text-white mt-0.5">${t.name}</h4>
-                <div class="text-2xl font-black font-mono tracking-wider ${timerColor} mt-0.5">
-                  ${isOver ? '00:00 - RECOLHER' : timeStr}
-                </div>
-              </div>
+              <p class="text-[11px] text-slate-400 mt-1">
+                ${log.timeStr || ''} • <strong>${log.minutes} min</strong> • Op: ${log.operator || 'Operador'}
+                ${log.note ? `<span class="text-cyan-400"> (${log.note})</span>` : ''}
+              </p>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="extendRentalTime(${t.id}, 5, 5.00)" class="bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-700/60 text-cyan-300 font-bold py-2.5 px-3 rounded-xl text-xs uppercase flex items-center gap-1 transition-all" title="Adicionar 5 minutos (+ R$ 5,00)">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 5 min
-              </button>
-              <button onclick="extendRentalTime(${t.id}, 10, 10.00)" class="bg-orange-950/60 hover:bg-orange-900 border border-orange-700/60 text-orange-300 font-bold py-2.5 px-3 rounded-xl text-xs uppercase flex items-center gap-1 transition-all" title="Adicionar 10 minutos (+ R$ 10,00)">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 10 min
-              </button>
-              <button onclick="stopRentalEarly(${t.id})" class="bg-slate-950 hover:bg-red-950/40 border border-slate-700 hover:border-red-500 text-slate-300 hover:text-red-400 font-bold py-2.5 px-3.5 rounded-xl text-xs uppercase flex items-center gap-1.5 transition-all">
-                <i data-lucide="stop-circle" class="w-4 h-4 text-red-400"></i> ${isOver ? 'Devolver' : `Devolver (R$ ${walkedMins})`}
+            <div class="flex items-center gap-3 flex-shrink-0">
+              <span class="font-black text-sm text-green-400">R$ ${(log.amount || 0).toFixed(2)}</span>
+              <button onclick="deleteRentalLog('${log.id}')" class="p-2.5 rounded-xl bg-red-950/40 hover:bg-red-600 border border-red-500/40 text-red-400 hover:text-white transition-colors" title="Apagar locação e estornar do caixa">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
               </button>
             </div>
           </div>
         `;
       }).join('');
-
-      lucide.createIcons();
     }
 
     function stopRentalEarly(trikeId) {
@@ -1617,10 +1781,15 @@
         return;
       }
 
+      // Tempo esgotado (00:00): marca a locação como finalizada no histórico e libera o carrinho
+      if (t.currentRentalLogId) {
+        rentalLogs = rentalLogs.map(log => log.id === t.currentRentalLogId ? { ...log, status: 'finalizada' } : log);
+      }
+
       trikes = trikes.map(item => {
         if (item.id === trikeId) {
           delete alertState[trikeId];
-          return { ...item, status: 'available', startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', rentedBy: null };
+          return { ...item, status: 'available', startTime: null, endTime: null, rentedDuration: 0, lastPaidAmount: 0, lastPaymentMethod: 'pix', currentRentalLogId: null, rentedBy: null };
         }
         return item;
       });
@@ -1727,7 +1896,7 @@
           id: newId, name,
           image: tempTrikePhoto || "https://placehold.co/400x300/020617/06b6d4?text=Novo+Trike",
           status: 'available', startTime: null, endTime: null, rentedDuration: 0,
-          lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0
+          lastPaidAmount: 0, lastPaymentMethod: 'pix', currentRentalLogId: null, totalRentals: 0, totalMinutes: 0, totalRevenue: 0
         });
         showToast("Novo carrinho cadastrado!", "success");
       }
@@ -1988,6 +2157,7 @@
       dailyRevenue = 0;
       dailyRentals = 0;
       dailyByPayment = { pix: 0, money: 0, card: 0 };
+      rentalLogs = []; // Limpa a lista de locações do turno fechado
       trikes = trikes.map(t => ({ ...t, totalRentals: 0, totalMinutes: 0, totalRevenue: 0 }));
       
       renderReports();
@@ -2048,6 +2218,7 @@
         dailyRentals = parseInt(localStorage.getItem('dt_rentals')) || 0;
         dailyByPayment = JSON.parse(localStorage.getItem('dt_by_payment')) || { pix: 0, money: 0, card: 0 };
         registerHistory = JSON.parse(localStorage.getItem('dt_reg_history')) || [];
+        rentalLogs = JSON.parse(localStorage.getItem('dt_rental_logs')) || [];
         users = JSON.parse(localStorage.getItem('dt_users')) || DEFAULT_USERS;
         refreshCurrentView();
       }
@@ -2060,10 +2231,8 @@
         return;
       }
 
-      // Busca inicial em segundo plano (sem travar abertura)
       fetchFromSupabase(true, false);
 
-      // WebSocket Realtime instantâneo do Supabase
       supabaseClient.channel('realtime_sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_data', filter: 'id=eq.1' }, (payload) => {
           if (payload.new && payload.new.payload && !isSavingToCloud) {
@@ -2077,14 +2246,12 @@
           }
         });
 
-      // Verificação rápida a cada 2 segundos enquanto a tela estiver aberta
       setInterval(() => {
         if (!document.hidden && !isSavingToCloud) {
           fetchFromSupabase(true, false);
         }
       }, 2000);
 
-      // Atualiza imediatamente ao desbloquear o celular ou voltar para o app
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           fetchFromSupabase(true, true);
@@ -2093,7 +2260,6 @@
       window.addEventListener('focus', () => fetchFromSupabase(true, true));
     }
 
-    // ABERTURA INSTANTÂNEA DA TELA (0ms)
     window.onload = function() {
       lucide.createIcons();
       if (currentUser) {
