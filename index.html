@@ -15,7 +15,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- Supabase JS Client (Pronto para sincronização) -->
+  <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
   <!-- Chart.js para Gráficos Interativos -->
@@ -31,32 +31,17 @@
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              cyan: '#06b6d4',
-              orange: '#f97316',
-            }
-          }
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { brand: { cyan: '#06b6d4', orange: '#f97316' } }
         }
       }
     }
   </script>
 
   <style>
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    button:active, .clickable:active {
-      transform: scale(0.97);
-    }
-  
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    button:active, .clickable:active { transform: scale(0.97); }
     .bg-arena-pattern {
       background-color: #050814;
       background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.015) 0, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 12px);
@@ -69,9 +54,7 @@
 </head>
 <body class="bg-arena-pattern text-slate-100 min-h-screen flex flex-col font-sans select-none pb-10">
 
-  <!-- ========================================== -->
-  <!-- CAIXA DE MENSAGENS / TOAST PERSONALIZADO   -->
-  <!-- ========================================== -->
+  <!-- TOAST -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-4">
     <div id="toast-content" class="bg-slate-900 border border-cyan-500 text-slate-100 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-semibold">
       <span id="toast-icon"></span>
@@ -79,9 +62,7 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 1. TELA DE LOGIN                           -->
-  <!-- ========================================== -->
+  <!-- 1. TELA DE LOGIN -->
   <div id="view-login" class="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden bg-arena-pattern">
     <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none overflow-hidden font-black text-6xl sm:text-8xl uppercase text-center leading-tight select-none text-slate-500 whitespace-nowrap transform -rotate-12 scale-150">
       STREET DRIFT • KART RACING<br>ARENA • PATINETES<br>RUBBER • URBAN
@@ -136,9 +117,7 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 2. CABEÇALHO & MENU SUPERIOR               -->
-  <!-- ========================================== -->
+  <!-- 2. CABEÇALHO & MENU SUPERIOR -->
   <div id="app-container" class="hidden flex-1 flex flex-col">
     <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-xl">
       <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between border-b border-slate-800/60">
@@ -153,6 +132,12 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <!-- STATUS DA NUVEM -->
+          <div id="sync-status-pill" class="bg-slate-800/80 border border-slate-700/60 px-2.5 py-2 rounded-xl flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
+            <span id="sync-label">Conectando...</span>
+          </div>
+
           <button onclick="handleLogout()" class="text-slate-400 hover:text-red-400 bg-slate-800/80 hover:bg-red-950/40 border border-slate-700/60 p-2.5 rounded-xl transition-colors flex items-center gap-1.5" title="Sair">
             <span class="text-xs font-bold hidden sm:inline">Sair</span>
             <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -211,80 +196,67 @@
       <!-- ========================================== -->
       <section id="view-dashboard" class="app-view space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        
-        <!-- LOCAÇÃO RÁPIDA (AZUL) -->
-        <div onclick="navigate('rental')" class="bg-stripe-blue p-6 sm:p-8 rounded-[2rem] cursor-pointer hover:shadow-[0_0_30px_rgba(2,132,199,0.3)] transition-all relative overflow-hidden group border border-cyan-400/20">
-          <div class="absolute -right-4 -bottom-10 opacity-[0.05] group-hover:scale-110 group-hover:opacity-10 transition-all duration-500">
-            <i data-lucide="zap" class="w-64 h-64 text-white"></i>
+          <div onclick="navigate('rental')" class="bg-stripe-blue p-6 sm:p-8 rounded-[2rem] cursor-pointer hover:shadow-[0_0_30px_rgba(2,132,199,0.3)] transition-all relative overflow-hidden group border border-cyan-400/20">
+            <div class="absolute -right-4 -bottom-10 opacity-[0.05] group-hover:scale-110 group-hover:opacity-10 transition-all duration-500">
+              <i data-lucide="zap" class="w-64 h-64 text-white"></i>
+            </div>
+            <div class="flex items-center gap-2 mb-4 relative z-10">
+              <div class="h-4 w-1 bg-cyan-300 rounded-full skew-x-[-15deg]"></div>
+              <span class="text-cyan-100 text-[10px] font-black uppercase tracking-widest bg-black/20 px-3 py-1 rounded-sm skew-x-[-10deg]">Locação Rápida</span>
+            </div>
+            <h2 class="text-4xl sm:text-5xl font-black italic uppercase text-white mt-3 mb-1 leading-none tracking-tight drop-shadow-md">
+              Liberar<br>Máquina
+            </h2>
+            <p class="text-cyan-100/70 font-black text-[9px] uppercase tracking-[0.2em] mt-3">Acesso direto ao asfalto</p>
           </div>
-          <div class="flex items-center gap-2 mb-4 relative z-10">
-            <div class="h-4 w-1 bg-cyan-300 rounded-full skew-x-[-15deg]"></div>
-            <span class="text-cyan-100 text-[10px] font-black uppercase tracking-widest bg-black/20 px-3 py-1 rounded-sm skew-x-[-10deg]">Locação Rápida</span>
-          </div>
-          <h2 class="text-4xl sm:text-5xl font-black italic uppercase text-white mt-3 mb-1 leading-none tracking-tight drop-shadow-md">
-            Liberar<br>Máquina
-          </h2>
-          <p class="text-cyan-100/70 font-black text-[9px] uppercase tracking-[0.2em] mt-3">Acesso direto ao asfalto</p>
-        </div>
 
-        <!-- CRONÔMETROS (LARANJA) -->
-        <div onclick="navigate('active')" class="bg-[#111827] border border-slate-800 p-6 sm:p-8 rounded-[2rem] cursor-pointer hover:border-orange-500/50 transition-all flex flex-col justify-between relative overflow-hidden group shadow-xl">
-          <div class="absolute left-0 top-6 bottom-6 w-1 bg-gradient-to-b from-orange-500 to-orange-700 rounded-r-full"></div>
-          
-          <div class="flex items-start justify-between pl-3 relative z-10">
-            <div>
-              <div class="flex items-center gap-2 mb-4">
-                <div class="h-4 w-1 bg-orange-500 rounded-full skew-x-[-15deg]"></div>
-                <span class="bg-orange-950/50 text-orange-500 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-sm skew-x-[-10deg]">Cronômetros</span>
+          <div onclick="navigate('active')" class="bg-[#111827] border border-slate-800 p-6 sm:p-8 rounded-[2rem] cursor-pointer hover:border-orange-500/50 transition-all flex flex-col justify-between relative overflow-hidden group shadow-xl">
+            <div class="absolute left-0 top-6 bottom-6 w-1 bg-gradient-to-b from-orange-500 to-orange-700 rounded-r-full"></div>
+            <div class="flex items-start justify-between pl-3 relative z-10">
+              <div>
+                <div class="flex items-center gap-2 mb-4">
+                  <div class="h-4 w-1 bg-orange-500 rounded-full skew-x-[-15deg]"></div>
+                  <span class="bg-orange-950/50 text-orange-500 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-sm skew-x-[-10deg]">Cronômetros</span>
+                </div>
+                <h3 class="text-3xl font-black italic text-white uppercase tracking-tight drop-shadow-md">Na Pista</h3>
               </div>
-              <h3 class="text-3xl font-black italic text-white uppercase tracking-tight drop-shadow-md">Na Pista</h3>
+              <div class="p-4 bg-[#0a0f1c] border border-slate-800 rounded-2xl text-orange-500 shadow-inner group-hover:bg-orange-500/10 transition-colors">
+                <i data-lucide="timer" class="w-6 h-6"></i>
+              </div>
             </div>
-            <div class="p-4 bg-[#0a0f1c] border border-slate-800 rounded-2xl text-orange-500 shadow-inner group-hover:bg-orange-500/10 transition-colors">
-              <i data-lucide="timer" class="w-6 h-6"></i>
+            <div class="mt-6 flex items-end gap-3 pl-3 relative z-10">
+              <span id="dash-active-count" class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-400 to-orange-600 leading-none tracking-tighter">0</span>
+              <span class="text-slate-400 text-[9px] uppercase font-black tracking-[0.2em] mb-2 sm:mb-3">Máquinas Rodando</span>
             </div>
-          </div>
-          
-          <div class="mt-6 flex items-end gap-3 pl-3 relative z-10">
-            <span id="dash-active-count" class="text-6xl sm:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-br from-orange-400 to-orange-600 leading-none tracking-tighter">0</span>
-            <span class="text-slate-400 text-[9px] uppercase font-black tracking-[0.2em] mb-2 sm:mb-3">Máquinas Rodando</span>
           </div>
         </div>
-      </div>
 
-      <div>
-        <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Status dos Drift Trikes</h3>
+        <div>
+          <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Status dos Drift Trikes</h3>
           <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-3">
-              <div class="p-3 bg-green-500/10 text-green-400 rounded-xl">
-                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
-              </div>
+              <div class="p-3 bg-green-500/10 text-green-400 rounded-xl"><i data-lucide="check-circle-2" class="w-6 h-6"></i></div>
               <div>
                 <p id="dash-avail-count" class="text-2xl font-black text-white">4</p>
                 <p class="text-xs text-slate-400 font-medium">Disponíveis</p>
               </div>
             </div>
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-3">
-              <div class="p-3 bg-orange-500/10 text-orange-400 rounded-xl">
-                <i data-lucide="clock" class="w-6 h-6"></i>
-              </div>
+              <div class="p-3 bg-orange-500/10 text-orange-400 rounded-xl"><i data-lucide="clock" class="w-6 h-6"></i></div>
               <div>
                 <p id="dash-running-count" class="text-2xl font-black text-white">0</p>
                 <p class="text-xs text-slate-400 font-medium">Na Pista</p>
               </div>
             </div>
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-3">
-              <div class="p-3 bg-cyan-500/10 text-cyan-400 rounded-xl">
-                <i data-lucide="car" class="w-6 h-6"></i>
-              </div>
+              <div class="p-3 bg-cyan-500/10 text-cyan-400 rounded-xl"><i data-lucide="car" class="w-6 h-6"></i></div>
               <div>
                 <p id="dash-total-count" class="text-2xl font-black text-white">4</p>
                 <p class="text-xs text-slate-400 font-medium">Total Frota</p>
               </div>
             </div>
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex items-center gap-3">
-              <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl">
-                <i data-lucide="bar-chart" class="w-6 h-6"></i>
-              </div>
+              <div class="p-3 bg-blue-500/10 text-blue-400 rounded-xl"><i data-lucide="bar-chart" class="w-6 h-6"></i></div>
               <div>
                 <p id="dash-today-count" class="text-2xl font-black text-white">0</p>
                 <p class="text-xs text-slate-400 font-medium">Corridas Hoje</p>
@@ -299,14 +271,12 @@
               <i data-lucide="car" class="w-5 h-5 text-cyan-400"></i> Visão da Garagem
             </h4>
           </div>
-          <div id="dash-fleet-preview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <!-- Renderizado dinamicamente com as fotos -->
-          </div>
+          <div id="dash-fleet-preview" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </div>
       </section>
 
       <!-- ========================================== -->
-      <!-- TELA: SELEÇÃO PARA ALUGAR (PASSO 1)        -->
+      <!-- TELA: SELEÇÃO PARA ALUGAR                  -->
       <!-- ========================================== -->
       <section id="view-rental" class="app-view space-y-5 hidden">
         <div class="flex items-center justify-between">
@@ -316,9 +286,7 @@
           </div>
         </div>
 
-        <div id="rental-trikes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-20">
-          <!-- Renderizado via JS -->
-        </div>
+        <div id="rental-trikes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-20"></div>
 
         <div id="rental-bottom-bar" class="fixed bottom-3 left-0 w-full px-4 z-40 hidden">
           <div class="max-w-5xl mx-auto bg-slate-900/95 backdrop-blur-xl border-2 border-cyan-500/80 p-4 rounded-2xl shadow-[0_0_30px_rgba(6,182,212,0.3)] flex items-center justify-between">
@@ -335,7 +303,7 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TELA: PAGAMENTO PIX (LOCAÇÃO & AVULSO)     -->
+      <!-- TELA: PAGAMENTO PIX                        -->
       <!-- ========================================== -->
       <section id="view-payment" class="app-view hidden max-w-lg mx-auto space-y-4 pb-20">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 text-center shadow-2xl relative overflow-hidden">
@@ -375,15 +343,8 @@
 
           <div id="payment-pix-container" class="space-y-4">
             <div class="bg-white p-3 sm:p-4 rounded-3xl shadow-2xl inline-block max-w-[320px] w-full border-4 border-orange-500 text-slate-900 select-none">
-              
               <div class="rounded-2xl bg-white shadow-inner mb-3 overflow-hidden flex flex-col items-center justify-center p-2 border border-slate-200">
-                <img 
-                  id="pix-qr-image"
-                  src="https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/image_8929c9.jpg.jpeg" 
-                  alt="Cartaz QR Code PIX Jonas André" 
-                  class="w-full h-auto max-h-[380px] object-contain block mx-auto rounded-xl"
-                  onerror="handleQrCodeImageError(this)"
-                />
+                <img id="pix-qr-image" src="https://raw.githubusercontent.com/Marrisonkrlos/maysa/main/image_8929c9.jpg.jpeg" alt="Cartaz QR Code PIX Jonas André" class="w-full h-auto max-h-[380px] object-contain block mx-auto rounded-xl" onerror="handleQrCodeImageError(this)" />
               </div>
 
               <div class="text-left text-xs space-y-1.5 px-1 font-sans">
@@ -446,28 +407,34 @@
       </section>
 
       <!-- ========================================== -->
-      <!-- TELA: NA PISTA (CRONÔMETRO EM TEMPO REAL)  -->
+      <!-- TELA: NA PISTA (CRONÔMETRO + BOTÃO SYNC)   -->
       <!-- ========================================== -->
       <section id="view-active" class="app-view hidden space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-black uppercase italic text-white flex items-center gap-2">
               <i data-lucide="timer" class="w-6 h-6 text-cyan-400"></i> Monitoramento na Pista
             </h2>
             <p class="text-xs text-slate-400">Acompanhe os carrinhos ativos na corrida</p>
           </div>
-          <button onclick="navigate('rental')" class="bg-cyan-600/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-600/30 font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1">
-            <i data-lucide="plus" class="w-4 h-4"></i> Mais Aluguel
-          </button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- BOTÃO SOLICITADO: ATUALIZAR BANCO DE DADOS NA ABA PISTA -->
+            <button onclick="manualSyncDatabaseFromTrack()" id="btn-track-sync" class="bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md transition-all">
+              <i data-lucide="refresh-cw" id="icon-track-sync" class="w-4 h-4"></i>
+              <span>Atualizar Banco</span>
+            </button>
+
+            <button onclick="navigate('rental')" class="bg-cyan-600/20 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-600/30 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1 transition-all">
+              <i data-lucide="plus" class="w-4 h-4"></i> Mais Aluguel
+            </button>
+          </div>
         </div>
 
-        <div id="active-rentals-list" class="space-y-3 pb-20">
-          <!-- Renderizado via JS -->
-        </div>
+        <div id="active-rentals-list" class="space-y-3 pb-20"></div>
       </section>
 
       <!-- ========================================== -->
-      <!-- TELA: GERENCIAR FROTA (CADASTRAR/EDITAR)   -->
+      <!-- TELA: GERENCIAR FROTA                      -->
       <!-- ========================================== -->
       <section id="view-fleet" class="app-view hidden space-y-6">
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-xl relative" id="fleet-form-card">
@@ -482,7 +449,6 @@
 
           <form id="form-trike" onsubmit="handleSaveTrike(event)" class="space-y-4">
             <input type="hidden" id="trike-edit-id" value="" />
-
             <div class="flex flex-col sm:flex-row items-center gap-4">
               <label class="cursor-pointer group flex-shrink-0 flex flex-col items-center">
                 <div class="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-700 group-hover:border-cyan-400 bg-slate-950 flex items-center justify-center overflow-hidden relative shadow-inner">
@@ -499,15 +465,8 @@
               <div class="flex-1 w-full space-y-3">
                 <div>
                   <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Nome e Cor do Carrinho</label>
-                  <input 
-                    type="text" 
-                    id="trike-name-input" 
-                    required 
-                    placeholder="Ex: Carrinho 5 (Preto Neon)" 
-                    class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 text-slate-100 px-4 py-3 rounded-xl text-sm outline-none"
-                  />
+                  <input type="text" id="trike-name-input" required placeholder="Ex: Carrinho 5 (Preto Neon)" class="w-full bg-slate-950 border border-slate-700 focus:border-cyan-500 text-slate-100 px-4 py-3 rounded-xl text-sm outline-none" />
                 </div>
-
                 <button type="submit" id="fleet-submit-btn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 rounded-xl uppercase tracking-wider text-xs shadow-lg transition-all">
                   Cadastrar Carrinho
                 </button>
@@ -518,14 +477,12 @@
 
         <div>
           <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Carrinhos na Frota (<span id="fleet-total-badge">0</span>)</h3>
-          <div id="fleet-manage-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-20">
-            <!-- Renderizado via JS -->
-          </div>
+          <div id="fleet-manage-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-20"></div>
         </div>
       </section>
 
       <!-- ========================================== -->
-      <!-- TELA: GERENCIAR EQUIPE (USUÁRIOS & ADM)   -->
+      <!-- TELA: GERENCIAR EQUIPE                     -->
       <!-- ========================================== -->
       <section id="view-users" class="app-view hidden space-y-6">
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-xl">
@@ -562,9 +519,7 @@
 
         <div>
           <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3">Membros da Equipe</h3>
-          <div id="users-manage-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-20">
-            <!-- Renderizado via JS -->
-          </div>
+          <div id="users-manage-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-20"></div>
         </div>
       </section>
 
@@ -625,7 +580,7 @@
           </div>
           <h4 class="font-black uppercase text-base text-white">Fechar Caixa do Expediente</h4>
           <p class="text-xs text-slate-400 max-w-sm mx-auto">
-            Gera o resumo final do turno, salva no histórico perpétuo e zera os contadores para o próximo expediente.
+            Gera o resumo final do turno, salva no histórico perpétuo e zera o caixa em todos os aparelhos conectados.
           </p>
           <button onclick="handleCloseRegister()" class="bg-red-500/20 hover:bg-red-500 border border-red-500 text-red-400 hover:text-white font-black px-8 py-3.5 rounded-xl uppercase text-xs tracking-wider transition-all">
             Zerar e Salvar Fechamento
@@ -633,9 +588,7 @@
         </div>
       </section>
       
-      <!-- ========================================== -->
-      <!-- MODAIS (CAIXAS FLUTUANTES)                 -->
-      <!-- ========================================== -->
+      <!-- MODAIS -->
       <div id="modal-payments" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm transition-opacity">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl w-full max-w-sm p-6 relative">
           <button onclick="closeModal('modal-payments')" class="absolute top-4 right-4 text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 p-1.5 rounded-xl transition-colors">
@@ -674,10 +627,7 @@
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
-          
-          <div id="report-history-list" class="space-y-3 overflow-y-auto no-scrollbar flex-1 pr-1 pb-2">
-            <!-- Renderizado via JS -->
-          </div>
+          <div id="report-history-list" class="space-y-3 overflow-y-auto no-scrollbar flex-1 pr-1 pb-2"></div>
         </div>
       </div>
 
@@ -691,21 +641,14 @@
               <i data-lucide="x" class="w-5 h-5"></i>
             </button>
           </div>
-          
           <div class="overflow-y-auto no-scrollbar flex-1 pr-1 space-y-4">
-            <div id="history-detail-info" class="text-sm text-slate-300 space-y-1 bg-slate-950 p-4 rounded-xl border border-slate-800">
-               <!-- Injetado via JS -->
-            </div>
-            
+            <div id="history-detail-info" class="text-sm text-slate-300 space-y-1 bg-slate-950 p-4 rounded-xl border border-slate-800"></div>
             <div class="relative w-full flex justify-center" style="height: 250px;">
               <canvas id="historyDetailChartCanvas"></canvas>
             </div>
-
             <div>
               <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Desempenho dos Carrinhos</h4>
-              <div id="history-detail-trikes" class="space-y-2">
-                 <!-- Injetado via JS -->
-              </div>
+              <div id="history-detail-trikes" class="space-y-2"></div>
             </div>
           </div>
         </div>
@@ -732,7 +675,7 @@
     }
 
     const PRICE_PER_TRIKE = 10.00;
-    const PRICE_PER_MINUTE = 1.00; // R$ 1,00 por minuto andado na devolução antecipada
+    const PRICE_PER_MINUTE = 1.00;
 
     // --- 2. DADOS PADRÃO ---
     const DEFAULT_TRIKES = [
@@ -748,10 +691,9 @@
       { id: 3, name: "Maysa (Vendedora)", username: "maysa", password: "12345", role: "seller" }
     ];
 
-    // --- 3. CARREGAMENTO DO LOCALSTORAGE COM PERSISTÊNCIA ---
+    // --- 3. CARREGAMENTO DO LOCALSTORAGE ---
     let trikes = JSON.parse(localStorage.getItem('dt_trikes')) || DEFAULT_TRIKES;
     let users = JSON.parse(localStorage.getItem('dt_users')) || DEFAULT_USERS;
-
     let dailyRevenue = parseFloat(localStorage.getItem('dt_revenue')) || 0;
     let dailyRentals = parseInt(localStorage.getItem('dt_rentals')) || 0;
     let dailyByPayment = JSON.parse(localStorage.getItem('dt_by_payment')) || { pix: 0, money: 0, card: 0 };
@@ -760,28 +702,41 @@
     let currentPaymentMethod = 'pix';
     let customPixPoster = localStorage.getItem('dt_custom_pix') || null;
     let currentUser = JSON.parse(localStorage.getItem('dt_current_user')) || null;
-    
     let currentView = 'dashboard';
-    
     let selectedTrikeIds = [];
     let selectedTrikesData = {}; 
     let tempTrikePhoto = null;
-    
-    // Estado para cobrança de devolução antecipada
-    let earlyReturnBilling = null; // { trikeId, trikeName, minutesWalked, amountToPay }
-    
+    let earlyReturnBilling = null;
     let trikesChartInstance = null;
+    
+    let isSavingToCloud = false;
+    let lastCloudTimestamp = parseInt(localStorage.getItem('dt_cloud_ts')) || 0;
 
-    // --- SISTEMA DE WAKELOCK ---
+    function updateSyncIndicator(status, labelText) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (!dot || !label) return;
+
+      if (status === 'online') {
+        dot.className = "w-2 h-2 rounded-full bg-green-400";
+        label.innerText = labelText || "Sincronizado";
+      } else if (status === 'syncing') {
+        dot.className = "w-2 h-2 rounded-full bg-yellow-400 animate-ping";
+        label.innerText = labelText || "Atualizando...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-red-500";
+        label.innerText = labelText || "Erro Nuvem";
+      }
+    }
+
+    // --- WAKELOCK ---
     let wakeLock = null;
     async function requestWakeLock() {
       try {
         if ('wakeLock' in navigator && !wakeLock) {
           wakeLock = await navigator.wakeLock.request('screen');
         }
-      } catch (err) {
-        console.log('Wake Lock erro:', err);
-      }
+      } catch (err) {}
     }
     function releaseWakeLock() {
       if (wakeLock) {
@@ -789,7 +744,7 @@
       }
     }
 
-    // --- SISTEMA AVANÇADO DE SOM PARA ALERTAS ---
+    // --- ÁUDIO ---
     let globalAudioCtx = null;
     function initAudio() {
       if (!globalAudioCtx) {
@@ -825,7 +780,6 @@
           gain.gain.setValueAtTime(0, now);
           gain.gain.linearRampToValueAtTime(0.4, now + 0.02);
           gain.gain.linearRampToValueAtTime(0, now + 0.1);
-          
           gain.gain.setValueAtTime(0, now + 0.15);
           gain.gain.linearRampToValueAtTime(0.4, now + 0.17);
           gain.gain.linearRampToValueAtTime(0, now + 0.25);
@@ -842,34 +796,169 @@
           osc.stop(now + 0.1);
           if (navigator.vibrate) navigator.vibrate(50);
         }
-      } catch (e) {
-        console.log('Audio error:', e);
-      }
+      } catch (e) {}
     }
 
-    async function saveState() {
+    function saveLocalCacheOnly() {
       localStorage.setItem('dt_trikes', JSON.stringify(trikes));
       localStorage.setItem('dt_users', JSON.stringify(users));
       localStorage.setItem('dt_revenue', dailyRevenue.toString());
       localStorage.setItem('dt_rentals', dailyRentals.toString());
       localStorage.setItem('dt_by_payment', JSON.stringify(dailyByPayment));
       localStorage.setItem('dt_reg_history', JSON.stringify(registerHistory));
-      if (customPixPoster) {
-        localStorage.setItem('dt_custom_pix', customPixPoster);
-      }
+      localStorage.setItem('dt_cloud_ts', lastCloudTimestamp.toString());
+      if (customPixPoster) localStorage.setItem('dt_custom_pix', customPixPoster);
       if (currentUser) {
         localStorage.setItem('dt_current_user', JSON.stringify(currentUser));
       } else {
         localStorage.removeItem('dt_current_user');
       }
+    }
+
+    // --- SALVAR ESTADO NO SUPABASE (SINCRONIZADO ENTRE TODOS) ---
+    async function saveState() {
+      const nowTs = Date.now();
+      lastCloudTimestamp = nowTs;
+      saveLocalCacheOnly();
 
       if (supabaseClient) {
-        const payload = { trikes, users, dailyRevenue, dailyRentals, dailyByPayment, registerHistory };
+        isSavingToCloud = true;
+        updateSyncIndicator('syncing', 'Salvando...');
+        const payload = {
+          trikes,
+          users,
+          dailyRevenue,
+          dailyRentals,
+          dailyByPayment,
+          registerHistory,
+          updatedAt: nowTs
+        };
+
         try {
-          await supabaseClient.from('app_data').upsert({ id: 1, payload: payload });
+          const { error } = await supabaseClient
+            .from('app_data')
+            .upsert({ id: 1, payload: payload }, { onConflict: 'id' });
+
+          if (error) {
+            console.error("Erro Supabase upsert:", error);
+            updateSyncIndicator('error', 'Erro Gravação');
+            showToast(`Erro ao gravar na nuvem: ${error.message}`, 'error');
+          } else {
+            updateSyncIndicator('online', 'Sincronizado');
+          }
         } catch(e) {
-          console.error("Erro ao sincronizar com Supabase:", e);
+          console.error("Exceção Supabase:", e);
+          updateSyncIndicator('error', 'Offline');
+        } finally {
+          setTimeout(() => { isSavingToCloud = false; }, 800);
         }
+      }
+    }
+
+    function applyCloudPayload(payload, forceOverride = false) {
+      if (!payload) return;
+
+      const incomingTs = payload.updatedAt || 0;
+      if (!forceOverride && incomingTs > 0 && incomingTs < lastCloudTimestamp) {
+        return; // Ignora pacote mais antigo que o estado local já salvo
+      }
+      if (incomingTs > 0) {
+        lastCloudTimestamp = incomingTs;
+      }
+
+      const prevRevenue = dailyRevenue;
+      const prevRentals = dailyRentals;
+      const prevHistoryLen = registerHistory.length;
+
+      trikes = Array.isArray(payload.trikes) ? payload.trikes : trikes;
+      users = (Array.isArray(payload.users) && payload.users.length > 0) ? payload.users : users;
+      dailyRevenue = typeof payload.dailyRevenue === 'number' ? payload.dailyRevenue : 0;
+      dailyRentals = typeof payload.dailyRentals === 'number' ? payload.dailyRentals : 0;
+      dailyByPayment = payload.dailyByPayment || { pix: 0, money: 0, card: 0 };
+      registerHistory = Array.isArray(payload.registerHistory) ? payload.registerHistory : [];
+
+      saveLocalCacheOnly();
+
+      // Notifica se o caixa foi fechado por outro operador
+      if (registerHistory.length > prevHistoryLen && dailyRevenue === 0 && prevRevenue > 0) {
+        const lastClose = registerHistory[registerHistory.length - 1];
+        showToast(`🔒 Caixa fechado por ${lastClose ? lastClose.closedBy : 'outro operador'}!`, 'info');
+      }
+
+      if (currentUser) {
+        const updatedMe = users.find(u => u.id === currentUser.id);
+        if (!updatedMe || updatedMe.password !== currentUser.password) {
+          localStorage.clear();
+          location.reload();
+          return;
+        }
+      }
+
+      refreshCurrentView();
+    }
+
+    function refreshCurrentView() {
+      const inUseCount = trikes.filter(t => t.status === 'in-use').length;
+      const badge = document.getElementById('badge-active');
+      if (badge) {
+        if (inUseCount > 0) badge.classList.remove('hidden');
+        else badge.classList.add('hidden');
+      }
+
+      if (currentView === 'dashboard') renderDashboard();
+      if (currentView === 'rental') renderRentalSelection();
+      if (currentView === 'active') renderActiveRentals();
+      if (currentView === 'fleet') renderFleetManagement();
+      if (currentView === 'users') renderUsersManagement();
+      if (currentView === 'reports') renderReports();
+    }
+
+    async function fetchFromSupabase(silent = true, forceOverride = false) {
+      if (!supabaseClient || isSavingToCloud) return false;
+      try {
+        if (!silent) updateSyncIndicator('syncing', 'Buscando...');
+        const { data, error } = await supabaseClient
+          .from('app_data')
+          .select('payload')
+          .eq('id', 1)
+          .maybeSingle();
+
+        if (error) {
+          console.warn("Erro ao buscar dados:", error.message);
+          updateSyncIndicator('error', 'Erro Leitura');
+          if (!silent) showToast(`Erro Supabase: ${error.message}`, 'error');
+          return false;
+        }
+
+        if (data && data.payload) {
+          applyCloudPayload(data.payload, forceOverride);
+          updateSyncIndicator('online', 'Sincronizado');
+          return true;
+        } else {
+          // Se a linha id=1 ainda não existir no banco, cria agora
+          await saveState();
+          return true;
+        }
+      } catch (e) {
+        updateSyncIndicator('error', 'Sem Internet');
+        return false;
+      }
+    }
+
+    // BOTÃO MANUAL NA ABA PISTA: Puxa as atualizações do banco de dados imediatamente
+    async function manualSyncDatabaseFromTrack() {
+      const btn = document.getElementById('btn-track-sync');
+      const icon = document.getElementById('icon-track-sync');
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+
+      const ok = await fetchFromSupabase(false, true);
+
+      if (icon) icon.classList.remove('animate-spin');
+      if (btn) btn.disabled = false;
+
+      if (ok) {
+        showToast("Banco de dados sincronizado com sucesso!", "success");
       }
     }
 
@@ -896,7 +985,6 @@
 
     function navigate(viewName) {
       currentView = viewName;
-      
       document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
 
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -923,27 +1011,26 @@
         }
       }
 
-      if (viewName === 'dashboard') renderDashboard();
-      if (viewName === 'rental') renderRentalSelection();
-      if (viewName === 'active') renderActiveRentals();
-      if (viewName === 'fleet') renderFleetManagement();
-      if (viewName === 'users') renderUsersManagement();
-      if (viewName === 'reports') renderReports();
+      // Sempre busca o estado mais recente ao trocar para Pista ou Desempenho (Caixa)
+      if (viewName === 'active' || viewName === 'reports' || viewName === 'dashboard') {
+        fetchFromSupabase(true);
+      }
 
+      refreshCurrentView();
       lucide.createIcons();
     }
 
     function openModal(id) {
+      fetchFromSupabase(true);
       document.getElementById(id).classList.remove('hidden');
     }
-    
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       initAudio();
+      await fetchFromSupabase(true, true);
+
       const u = document.getElementById('login-user').value.trim();
       const p = document.getElementById('login-pass').value.trim();
       const errEl = document.getElementById('login-error');
@@ -951,7 +1038,7 @@
       const found = users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
       if (found) {
         currentUser = found;
-        saveState();
+        saveLocalCacheOnly();
         initApp();
         showToast(`Bem-vindo, ${found.name}!`, 'success');
       } else {
@@ -962,7 +1049,7 @@
 
     function handleLogout() {
       currentUser = null;
-      saveState();
+      saveLocalCacheOnly();
       document.getElementById('app-container').classList.add('hidden');
       document.getElementById('view-login').classList.remove('hidden');
       document.getElementById('login-user').value = '';
@@ -990,8 +1077,8 @@
 
       const nonAdminElements = document.querySelectorAll('.nav-item:not(.admin-only)');
       nonAdminElements.forEach(el => {
-          el.classList.remove('hidden');
-          el.style.display = 'flex';
+        el.classList.remove('hidden');
+        el.style.display = 'flex';
       });
 
       navigate('dashboard');
@@ -1011,12 +1098,7 @@
       previewCont.innerHTML = trikes.map(t => `
         <div class="bg-slate-950 border-2 ${t.status === 'in-use' ? 'border-orange-500/80 shadow-[0_0_15px_rgba(249,115,22,0.25)]' : 'border-slate-800 hover:border-slate-700'} rounded-2xl p-3 text-center overflow-hidden transition-all flex flex-col justify-between">
           <div class="h-44 sm:h-48 w-full rounded-xl overflow-hidden bg-slate-900 mb-3 relative group">
-            <img 
-              src="${t.image || 'https://placehold.co/400x300/020617/06b6d4?text=Trike'}" 
-              alt="${t.name}" 
-              class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" 
-              onerror="this.onerror=null; this.src='https://placehold.co/400x300/020617/06b6d4?text=Trike';"
-            />
+            <img src="${t.image || 'https://placehold.co/400x300/020617/06b6d4?text=Trike'}" alt="${t.name}" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300" onerror="this.onerror=null; this.src='https://placehold.co/400x300/020617/06b6d4?text=Trike';" />
             <span class="absolute top-2 right-2 text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${t.status === 'in-use' ? 'bg-orange-500 text-white' : 'bg-green-500 text-slate-950'}">
               ${t.status === 'in-use' ? 'NA PISTA' : 'LIVRE'}
             </span>
@@ -1039,6 +1121,8 @@
       const availableTrikes = trikes.filter(t => t.status === 'available');
       const listEl = document.getElementById('rental-trikes-list');
       const bottomBar = document.getElementById('rental-bottom-bar');
+
+      selectedTrikeIds = selectedTrikeIds.filter(id => availableTrikes.some(t => t.id === id));
 
       if (availableTrikes.length === 0) {
         listEl.innerHTML = `
@@ -1113,9 +1197,7 @@
     }
 
     function getCurrentPaymentAmount() {
-      if (earlyReturnBilling) {
-        return earlyReturnBilling.amountToPay;
-      }
+      if (earlyReturnBilling) return earlyReturnBilling.amountToPay;
       if (selectedTrikeIds.length > 0) {
         return selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0);
       }
@@ -1127,7 +1209,6 @@
       const uploadArea = document.getElementById('custom-poster-upload-area');
       if (!imgEl) return;
 
-      // Na devolução antecipada com valor fracionado/dinâmico, gera o QR Code oficial do PIX com o valor exato
       if (earlyReturnBilling) {
         const pixPayload = encodeURIComponent(getOfficialPixPayload(amount));
         imgEl.onerror = null;
@@ -1149,7 +1230,6 @@
       const pixBtn = document.getElementById('pay-method-pix');
       const moneyBtn = document.getElementById('pay-method-money');
       const cardBtn = document.getElementById('pay-method-card');
-
       const pixCont = document.getElementById('payment-pix-container');
       const altCont = document.getElementById('payment-alt-container');
       const altTitle = document.getElementById('alt-payment-title');
@@ -1222,12 +1302,14 @@
       showToast("Chave PIX copiada!", "success");
     }
 
-    function confirmPaymentAndRelease() {
+    async function confirmPaymentAndRelease() {
       initAudio();
       const now = Date.now();
       const operatorName = currentUser ? currentUser.name : 'Operador';
 
-      // FLUXO 1: Confirmação de pagamento de Devolução Antecipada (Abate o valor inicial e registra o valor real no caixa)
+      // Sincroniza antes para garantir que não sobrescreve outra operação simultânea
+      await fetchFromSupabase(true);
+
       if (earlyReturnBilling) {
         const { trikeId, minutesWalked, amountToPay } = earlyReturnBilling;
         const targetTrike = trikes.find(t => t.id === trikeId);
@@ -1237,12 +1319,10 @@
           const prevMethod = targetTrike.lastPaymentMethod || 'pix';
           const prevDuration = targetTrike.rentedDuration || 0;
 
-          // Abate do caixa o valor que havia sido lançado anteriormente para este carrinho
           dailyRevenue = Math.max(0, (dailyRevenue - prevPaid) + amountToPay);
           dailyByPayment[prevMethod] = Math.max(0, (dailyByPayment[prevMethod] || 0) - prevPaid);
           dailyByPayment[currentPaymentMethod] = (dailyByPayment[currentPaymentMethod] || 0) + amountToPay;
 
-          // Atualiza o carrinho substituindo os minutos e faturamento lançados na entrada pelos reais
           trikes = trikes.map(t => {
             if (t.id === trikeId) {
               delete alertState[trikeId];
@@ -1263,14 +1343,13 @@
           });
         }
 
-        saveState();
+        await saveState();
         showToast(`Cobrança de R$ ${amountToPay.toFixed(2)} (${minutesWalked} min) lançada no caixa!`, 'success');
         earlyReturnBilling = null;
         navigate('active');
         return;
       }
       
-      // FLUXO 2: Liberação normal de locação
       const totalAmount = selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0);
 
       trikes = trikes.map(t => {
@@ -1299,7 +1378,7 @@
       dailyRentals += selectedTrikeIds.length;
       dailyByPayment[currentPaymentMethod] = (dailyByPayment[currentPaymentMethod] || 0) + totalAmount;
       
-      saveState();
+      await saveState();
       showToast(`${selectedTrikeIds.length} Carrinho(s) Liberado(s)!`, 'success');
       
       selectedTrikeIds = [];
@@ -1318,7 +1397,6 @@
         if (!alertState[t.id]) {
           alertState[t.id] = { m1: false, s10: false, lastTick: 0 };
         }
-        
         const state = alertState[t.id];
         const remaining = t.endTime - now;
 
@@ -1342,14 +1420,12 @@
         }
       });
 
-      if (hasActive) {
-         requestWakeLock();
-      } else {
-         releaseWakeLock();
-      }
+      if (hasActive) requestWakeLock();
+      else releaseWakeLock();
     }
 
-    function extendRentalTime(trikeId, extraMinutes, extraValue) {
+    async function extendRentalTime(trikeId, extraMinutes, extraValue) {
+      await fetchFromSupabase(true);
       trikes = trikes.map(t => {
         if (t.id === trikeId) {
           const now = Date.now();
@@ -1369,7 +1445,7 @@
 
       dailyRevenue += extraValue;
       dailyByPayment[currentPaymentMethod] = (dailyByPayment[currentPaymentMethod] || 0) + extraValue;
-      saveState();
+      await saveState();
       showToast(`+${extraMinutes} Min adicionados! (+R$ ${extraValue.toFixed(2)})`, "success");
       renderActiveRentals();
     }
@@ -1379,18 +1455,15 @@
       const list = document.getElementById('active-rentals-list');
       const badge = document.getElementById('badge-active');
 
-      if (inUse.length > 0) {
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+      if (inUse.length > 0) badge.classList.remove('hidden');
+      else badge.classList.add('hidden');
 
       if (inUse.length === 0) {
         list.innerHTML = `
           <div class="bg-slate-900 border border-slate-800 p-10 rounded-3xl text-center">
             <i data-lucide="timer-off" class="w-12 h-12 text-slate-600 mx-auto mb-2"></i>
             <h4 class="text-base font-bold text-slate-300">Pista vazia no momento</h4>
-            <p class="text-xs text-slate-500 mt-1">Alugue carrinhos para iniciar os cronômetros. A tela ficará acesa automaticamente.</p>
+            <p class="text-xs text-slate-500 mt-1">Alugue carrinhos para iniciar os cronômetros. Se liberou em outro aparelho, clique em "Atualizar Banco".</p>
           </div>
         `;
         lucide.createIcons();
@@ -1405,7 +1478,6 @@
         const secs = Math.floor((remaining % 60000) / 1000);
         const timeStr = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
         
-        // Calcula minutos andados até o momento para exibir no botão/card
         const elapsedMs = t.startTime ? Math.max(0, now - t.startTime) : 0;
         const walkedMins = Math.max(1, Math.ceil(elapsedMs / 60000));
 
@@ -1462,14 +1534,13 @@
       lucide.createIcons();
     }
 
-    function stopRentalEarly(trikeId) {
+    async function stopRentalEarly(trikeId) {
       const t = trikes.find(x => x.id === trikeId);
       if (!t) return;
 
       const now = Date.now();
       const remaining = t.endTime ? Math.max(0, t.endTime - now) : 0;
 
-      // Se devolveu ANTES do tempo acabar (remaining > 0), abre cobrança proporcional (R$ 1,00 por minuto andado)
       if (remaining > 0) {
         const elapsedMs = t.startTime ? Math.max(1000, now - t.startTime) : 60000;
         const minutesWalked = Math.max(1, Math.ceil(elapsedMs / 60000));
@@ -1493,7 +1564,6 @@
         return;
       }
 
-      // Se o tempo já havia esgotado (00:00), apenas finaliza e libera o carrinho
       trikes = trikes.map(item => {
         if (item.id === trikeId) {
           delete alertState[trikeId];
@@ -1501,7 +1571,7 @@
         }
         return item;
       });
-      saveState();
+      await saveState();
       showToast("Carrinho devolvido e liberado!", "info");
       renderActiveRentals();
     }
@@ -1510,9 +1580,7 @@
       const inUse = trikes.filter(t => t.status === 'in-use');
       if (inUse.length > 0) {
         checkAlarms(inUse);
-        if (currentView === 'active') {
-          renderActiveRentals();
-        }
+        if (currentView === 'active') renderActiveRentals();
       } else {
         releaseWakeLock();
       }
@@ -1523,7 +1591,6 @@
       const name = "JONAS ANDRE";
       const city = "MACEIO";
       const formattedAmount = Number(amount).toFixed(2);
-      
       const partMerchant = `0014br.gov.bcb.pix01${String(key.length).padStart(2, '0')}${key}`;
       let raw = `00020126${String(partMerchant.length).padStart(2, '0')}${partMerchant}52040000530398654${String(formattedAmount.length).padStart(2, '0')}${formattedAmount}5802BR59${String(name.length).padStart(2, '0')}${name}60${String(city.length).padStart(2, '0')}${city}62070503***6304`;
       
@@ -1531,15 +1598,11 @@
       for (let i = 0; i < raw.length; i++) {
         crc ^= (raw.charCodeAt(i) << 8);
         for (let j = 0; j < 8; j++) {
-          if ((crc & 0x8000) !== 0) {
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
-          } else {
-            crc = (crc << 1) & 0xFFFF;
-          }
+          if ((crc & 0x8000) !== 0) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          else crc = (crc << 1) & 0xFFFF;
         }
       }
-      const crcHex = crc.toString(16).toUpperCase().padStart(4, '0');
-      return raw + crcHex;
+      return raw + crc.toString(16).toUpperCase().padStart(4, '0');
     }
 
     function copyPixCode() {
@@ -1571,10 +1634,10 @@
         const reader = new FileReader();
         reader.onload = function(e) {
           customPixPoster = e.target.result;
-          saveState();
+          saveLocalCacheOnly();
           const imgEl = document.getElementById('pix-qr-image');
           if (imgEl) imgEl.src = customPixPoster;
-          showToast("Cartaz do QR Code atualizado com sucesso!", "success");
+          showToast("Cartaz do QR Code atualizado!", "success");
         };
         reader.readAsDataURL(file);
       }
@@ -1596,41 +1659,29 @@
       }
     }
 
-    function handleSaveTrike(e) {
+    async function handleSaveTrike(e) {
       e.preventDefault();
       const editId = document.getElementById('trike-edit-id').value;
       const name = document.getElementById('trike-name-input').value.trim();
-
       if (!name) return;
 
+      await fetchFromSupabase(true);
+
       if (editId) {
-        trikes = trikes.map(t => {
-          if (t.id === parseInt(editId, 10)) {
-            return { ...t, name: name, image: tempTrikePhoto || t.image };
-          }
-          return t;
-        });
+        trikes = trikes.map(t => t.id === parseInt(editId, 10) ? { ...t, name: name, image: tempTrikePhoto || t.image } : t);
         showToast("Carrinho atualizado!", "success");
       } else {
         const newId = trikes.length > 0 ? Math.max(...trikes.map(x => x.id)) + 1 : 1;
         trikes.push({
-          id: newId,
-          name: name,
+          id: newId, name,
           image: tempTrikePhoto || "https://placehold.co/400x300/020617/06b6d4?text=Novo+Trike",
-          status: 'available',
-          startTime: null,
-          endTime: null,
-          rentedDuration: 0,
-          lastPaidAmount: 0,
-          lastPaymentMethod: 'pix',
-          totalRentals: 0,
-          totalMinutes: 0,
-          totalRevenue: 0
+          status: 'available', startTime: null, endTime: null, rentedDuration: 0,
+          lastPaidAmount: 0, lastPaymentMethod: 'pix', totalRentals: 0, totalMinutes: 0, totalRevenue: 0
         });
         showToast("Novo carrinho cadastrado!", "success");
       }
 
-      saveState();
+      await saveState();
       cancelTrikeEdit();
       renderFleetManagement();
     }
@@ -1638,7 +1689,6 @@
     function startEditTrike(id) {
       const t = trikes.find(x => x.id === id);
       if (!t) return;
-
       document.getElementById('trike-edit-id').value = t.id;
       document.getElementById('trike-name-input').value = t.name;
       document.getElementById('fleet-form-title').innerHTML = `<i data-lucide="edit-3" class="w-5 h-5 text-orange-400"></i> Editando ${t.name}`;
@@ -1655,7 +1705,6 @@
         document.getElementById('trike-preview-img').classList.add('hidden');
         document.getElementById('trike-preview-placeholder').classList.remove('hidden');
       }
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
       lucide.createIcons();
     }
@@ -1672,9 +1721,10 @@
       lucide.createIcons();
     }
 
-    function removeTrike(id) {
+    async function removeTrike(id) {
+      await fetchFromSupabase(true);
       trikes = trikes.filter(t => t.id !== id);
-      saveState();
+      await saveState();
       showToast("Carrinho removido da frota", "info");
       renderFleetManagement();
     }
@@ -1682,7 +1732,6 @@
     function renderFleetManagement() {
       document.getElementById('fleet-total-badge').innerText = trikes.length;
       const list = document.getElementById('fleet-manage-list');
-
       list.innerHTML = trikes.map(t => `
         <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-2xl flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -1696,23 +1745,18 @@
               </span>
             </div>
           </div>
-
           <div class="flex items-center gap-1.5">
-            <button onclick="startEditTrike(${t.id})" class="p-2.5 rounded-xl bg-slate-800 hover:bg-cyan-950 text-slate-300 hover:text-cyan-400 transition-colors" title="Editar">
-              <i data-lucide="edit-2" class="w-4 h-4"></i>
-            </button>
-            <button onclick="removeTrike(${t.id})" class="p-2.5 rounded-xl bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-400 transition-colors" title="Excluir">
-              <i data-lucide="trash-2" class="w-4 h-4"></i>
-            </button>
+            <button onclick="startEditTrike(${t.id})" class="p-2.5 rounded-xl bg-slate-800 hover:bg-cyan-950 text-slate-300 hover:text-cyan-400 transition-colors" title="Editar"><i data-lucide="edit-2" class="w-4 h-4"></i></button>
+            <button onclick="removeTrike(${t.id})" class="p-2.5 rounded-xl bg-slate-800 hover:bg-red-950 text-slate-300 hover:text-red-400 transition-colors" title="Excluir"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
           </div>
         </div>
       `).join('');
-
       lucide.createIcons();
     }
 
-    function handleCreateUser(e) {
+    async function handleCreateUser(e) {
       e.preventDefault();
+      await fetchFromSupabase(true);
       const name = document.getElementById('new-user-name').value.trim();
       const user = document.getElementById('new-user-username').value.trim();
       const pass = document.getElementById('new-user-password').value.trim();
@@ -1720,69 +1764,54 @@
 
       const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
       users.push({ id: newId, name, username: user, password: pass, role });
-      saveState();
+      await saveState();
 
       document.getElementById('new-user-name').value = '';
       document.getElementById('new-user-username').value = '';
       document.getElementById('new-user-password').value = '';
-      
       showToast("Membro cadastrado com sucesso!", "success");
       renderUsersManagement();
     }
 
-    function toggleUserPrivilege(id) {
+    async function toggleUserPrivilege(id) {
       if (id === currentUser.id) {
         showToast("Você não pode alterar seu próprio privilégio!", "error");
         return;
       }
-      users = users.map(u => {
-        if (u.id === id) {
-          const newRole = u.role === 'admin' ? 'seller' : 'admin';
-          return { ...u, role: newRole };
-        }
-        return u;
-      });
-      saveState();
-      showToast("Privilégio atualizado com sucesso!", "success");
+      await fetchFromSupabase(true);
+      users = users.map(u => u.id === id ? { ...u, role: u.role === 'admin' ? 'seller' : 'admin' } : u);
+      await saveState();
+      showToast("Privilégio atualizado!", "success");
       renderUsersManagement();
     }
 
-    function changeUserPassword(id) {
+    async function changeUserPassword(id) {
       const userToChange = users.find(u => u.id === id);
       if (!userToChange) return;
-
       const newPassword = prompt(`Digite a nova senha para ${userToChange.name}:`);
       if (newPassword !== null && newPassword.trim() !== '') {
-        users = users.map(u => {
-          if (u.id === id) {
-            return { ...u, password: newPassword.trim() };
-          }
-          return u;
-        });
-
-        saveState();
-
+        await fetchFromSupabase(true);
+        users = users.map(u => u.id === id ? { ...u, password: newPassword.trim() } : u);
+        await saveState();
         if (currentUser.id === id) {
-          showToast("Sua senha foi alterada! Limpando cache e saindo...", "info");
-          setTimeout(() => {
-            localStorage.clear();
-            location.reload();
-          }, 1500);
+          showToast("Sua senha foi alterada! Saindo...", "info");
+          setTimeout(() => { localStorage.clear(); location.reload(); }, 1500);
         } else {
-          showToast("Senha do usuário alterada com sucesso!", "success");
+          showToast("Senha alterada!", "success");
           renderUsersManagement();
         }
       }
     }
 
-    function removeUser(id) {
+    async function removeUser(id) {
       if (id === currentUser.id) {
         showToast("Você não pode excluir sua própria conta!", "error");
         return;
       }
+      await fetchFromSupabase(true);
       users = users.filter(u => u.id !== id);
-      saveState();
-      showToast("Usuário removido da equipe", "info");
+      await saveState();
+      showToast("Usuário removido", "info");
       renderUsersManagement();
     }
 
@@ -1802,62 +1831,44 @@
                 <p class="text-xs text-slate-500">@${u.username} • <span class="uppercase font-semibold ${isAdmin ? 'text-purple-400' : 'text-slate-400'}">${isAdmin ? 'Administrador' : 'Vendedor'}</span></p>
               </div>
             </div>
-
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button onclick="changeUserPassword(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition-colors flex items-center gap-1" title="Mudar Senha">
-                <i data-lucide="key" class="w-3.5 h-3.5"></i> Senha
-              </button>
+              <button onclick="changeUserPassword(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition-colors flex items-center gap-1"><i data-lucide="key" class="w-3.5 h-3.5"></i> Senha</button>
               ${!isMe ? `
-                <button onclick="toggleUserPrivilege(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition-colors" title="Mudar privilégio">
-                  ${isAdmin ? 'Tornar Vendedor' : 'Tornar Admin'}
-                </button>
-                <button onclick="removeUser(${u.id})" class="p-2 rounded-lg bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-red-400 transition-colors" title="Remover">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <button onclick="toggleUserPrivilege(${u.id})" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition-colors">${isAdmin ? 'Tornar Vendedor' : 'Tornar Admin'}</button>
+                <button onclick="removeUser(${u.id})" class="p-2 rounded-lg bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-red-400 transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               ` : ''}
             </div>
           </div>
         `;
       }).join('');
-
       lucide.createIcons();
     }
 
-    function deleteHistoryEntry(id) {
+    async function deleteHistoryEntry(id) {
       if (confirm("Tem certeza que deseja APAGAR este fechamento do histórico?")) {
+        await fetchFromSupabase(true);
         registerHistory = registerHistory.filter(h => h.id !== id);
-        saveState();
+        await saveState();
         renderReports();
-        showToast("Fechamento apagado com sucesso.", "info");
+        showToast("Fechamento apagado.", "info");
       }
     }
 
     function renderReports() {
       document.getElementById('report-revenue').innerText = `R$ ${dailyRevenue.toFixed(2)}`;
       document.getElementById('report-rentals').innerText = dailyRentals;
-
       document.getElementById('report-pay-pix').innerText = `R$ ${(dailyByPayment.pix || 0).toFixed(2)}`;
       document.getElementById('report-pay-money').innerText = `R$ ${(dailyByPayment.money || 0).toFixed(2)}`;
       document.getElementById('report-pay-card').innerText = `R$ ${(dailyByPayment.card || 0).toFixed(2)}`;
 
       const ctx = document.getElementById('trikesChart');
       if (ctx) {
-        const labels = trikes.map(t => {
-           const name = t.name.split(' (')[0];
-           const money = (t.totalRevenue || 0).toFixed(2);
-           return `${name}: R$ ${money}`;
-        }); 
-        
+        const labels = trikes.map(t => `${t.name.split(' (')[0]}: R$ ${(t.totalRevenue || 0).toFixed(2)}`); 
         const dataVals = trikes.map(t => t.totalMinutes || 0);
         const temCorridas = dataVals.some(v => v > 0);
 
-        if (trikesChartInstance) {
-          trikesChartInstance.destroy();
-        }
-
-        if (typeof ChartDataLabels !== 'undefined') {
-            Chart.register(ChartDataLabels);
-        }
+        if (trikesChartInstance) trikesChartInstance.destroy();
+        if (typeof ChartDataLabels !== 'undefined') Chart.register(ChartDataLabels);
 
         trikesChartInstance = new Chart(ctx, {
           type: 'pie',
@@ -1865,49 +1876,18 @@
             labels: temCorridas ? labels : ['Aguardando locações...'],
             datasets: [{
               data: temCorridas ? dataVals : [1],
-              backgroundColor: temCorridas ? [
-                'rgba(6, 182, 212, 0.85)',
-                'rgba(249, 115, 22, 0.85)',
-                'rgba(168, 85, 247, 0.85)',
-                'rgba(34, 197, 94, 0.85)'
-              ] : ['rgba(30, 41, 59, 0.5)'],
+              backgroundColor: temCorridas ? ['rgba(6, 182, 212, 0.85)', 'rgba(249, 115, 22, 0.85)', 'rgba(168, 85, 247, 0.85)', 'rgba(34, 197, 94, 0.85)'] : ['rgba(30, 41, 59, 0.5)'],
               borderColor: '#020617', 
-              borderWidth: temCorridas ? 4 : 0,
-              hoverOffset: temCorridas ? 15 : 0
+              borderWidth: temCorridas ? 4 : 0
             }]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            layout: { padding: { bottom: 20 } },
             plugins: {
-              legend: {
-                display: temCorridas,
-                position: 'bottom',
-                labels: { color: '#cbd5e1', font: { family: "'Inter', sans-serif", size: 12, weight: 'bold' }, padding: 20 }
-              },
-              tooltip: {
-                enabled: temCorridas,
-                backgroundColor: 'rgba(2, 6, 23, 0.95)',
-                titleColor: '#38bdf8',
-                bodyColor: '#f8fafc',
-                padding: 12,
-                borderColor: 'rgba(56, 189, 248, 0.4)',
-                borderWidth: 1,
-                titleFont: { size: 13, family: "'Inter', sans-serif" },
-                bodyFont: { size: 13, font: 'bold', family: "'Inter', sans-serif" },
-                callbacks: { label: function(context) { return ` ${context.raw} Minutos na pista`; } }
-              },
-              datalabels: {
-                display: temCorridas,
-                color: '#ffffff',
-                font: { weight: 'bold', size: 15, family: "'Inter', sans-serif" },
-                formatter: (value) => { if (value === 0) return ''; return value + ' min'; },
-                textShadowBlur: 6,
-                textShadowColor: 'rgba(0, 0, 0, 0.8)'
-              }
-            },
-            animation: { animateScale: true, animateRotate: true, duration: 1500, easing: 'easeOutQuart' }
+              legend: { display: temCorridas, position: 'bottom', labels: { color: '#cbd5e1', font: { family: "'Inter', sans-serif", size: 12, weight: 'bold' }, padding: 20 } },
+              datalabels: { display: temCorridas, color: '#ffffff', font: { weight: 'bold', size: 15 }, formatter: (v) => v === 0 ? '' : v + ' min' }
+            }
           }
         });
       }
@@ -1917,7 +1897,7 @@
         histList.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Nenhum fechamento registrado.</p>`;
       } else {
         histList.innerHTML = registerHistory.slice().reverse().map(h => `
-          <div class="p-3.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-xs transition-all hover:border-slate-700 group">
+          <div class="p-3.5 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
             <div>
               <span class="font-bold text-slate-200 text-sm">${h.date}</span>
               <p class="text-[10px] text-slate-400 mt-1">Fechado por: ${h.closedBy} • ${h.rentals} loc.</p>
@@ -1927,14 +1907,8 @@
                 <span class="font-black text-green-400 text-sm block">R$ ${h.revenue.toFixed(2)}</span>
                 <span class="text-[10px] text-slate-500">PIX: R$ ${(h.pix || 0).toFixed(2)}</span>
               </div>
-              <button onclick="showHistoryDetails(${h.id})" class="p-2 bg-cyan-900/30 border border-cyan-700/50 rounded-lg text-cyan-400 hover:bg-cyan-500 hover:text-slate-900 transition-colors shadow-sm" title="Ver Detalhes do Fechamento">
-                <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
-              </button>
-              ${currentUser && currentUser.username.toLowerCase() === 'marrison' ? `
-                <button onclick="deleteHistoryEntry(${h.id})" class="p-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-950/40 hover:border-red-500/50 transition-colors shadow-sm" title="Apagar Fechamento">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              ` : ''}
+              <button onclick="showHistoryDetails(${h.id})" class="p-2 bg-cyan-900/30 border border-cyan-700/50 rounded-lg text-cyan-400 hover:bg-cyan-500 hover:text-slate-900"><i data-lucide="bar-chart-2" class="w-4 h-4"></i></button>
+              ${currentUser && currentUser.username.toLowerCase() === 'marrison' ? `<button onclick="deleteHistoryEntry(${h.id})" class="p-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-500 hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
             </div>
           </div>
         `).join('');
@@ -1942,50 +1916,44 @@
       lucide.createIcons();
     }
 
-    function handleCloseRegister() {
+    // --- FECHAR CAIXA: ZERA E SINCRONIZA PARA TODOS OS APARELHOS ---
+    async function handleCloseRegister() {
+      // Puxa os últimos lançamentos de todos os operadores antes de fechar
+      await fetchFromSupabase(true, true);
+
       if (dailyRevenue === 0 && dailyRentals === 0) {
         showToast("O caixa atual já está zerado!", "info");
         return;
       }
 
+      if (!confirm(`Confirmar fechamento do caixa no valor de R$ ${dailyRevenue.toFixed(2)} (${dailyRentals} locações)? Isso zerará o caixa em TODOS os aparelhos.`)) {
+        return;
+      }
+
       const now = new Date();
       const dateFormatted = `${now.toLocaleDateString('pt-BR')} às ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
-
-      const shiftTrikes = trikes
-        .filter(t => t.totalRentals > 0)
-        .map(t => ({
-          name: t.name,
-          rentals: t.totalRentals || 0,
-          minutes: t.totalMinutes || 0,
-          revenue: t.totalRevenue || 0
-        }));
+      const shiftTrikes = trikes.filter(t => t.totalRentals > 0).map(t => ({
+        name: t.name, rentals: t.totalRentals || 0, minutes: t.totalMinutes || 0, revenue: t.totalRevenue || 0
+      }));
 
       registerHistory.push({
-        id: Date.now(),
-        date: dateFormatted,
-        revenue: dailyRevenue,
-        rentals: dailyRentals,
-        pix: dailyByPayment.pix || 0,
-        money: dailyByPayment.money || 0,
-        card: dailyByPayment.card || 0,
-        closedBy: currentUser ? currentUser.name : 'Marrison Carlos',
-        shiftTrikes: shiftTrikes
+        id: Date.now(), date: dateFormatted, revenue: dailyRevenue, rentals: dailyRentals,
+        pix: dailyByPayment.pix || 0, money: dailyByPayment.money || 0, card: dailyByPayment.card || 0,
+        closedBy: currentUser ? currentUser.name : 'Operador', shiftTrikes
       });
 
-      showToast(`Caixa fechado! Total: R$ ${dailyRevenue.toFixed(2)} (${dailyRentals} corridas)`, "success");
-      
+      const closedTotal = dailyRevenue;
       dailyRevenue = 0;
       dailyRentals = 0;
       dailyByPayment = { pix: 0, money: 0, card: 0 };
-      
       trikes = trikes.map(t => ({ ...t, totalRentals: 0, totalMinutes: 0, totalRevenue: 0 }));
       
-      saveState();
+      await saveState();
+      showToast(`Caixa fechado (R$ ${closedTotal.toFixed(2)}) e zerado em todos os aparelhos!`, "success");
       renderReports();
     }
 
     let historyDetailChartInstance = null;
-
     function showHistoryDetails(historyId) {
       const h = registerHistory.find(x => x.id === historyId);
       if (!h) return;
@@ -1998,75 +1966,39 @@
       `;
 
       const trikesList = document.getElementById('history-detail-trikes');
-      const shiftTrikes = h.shiftTrikes || []; 
-      
-      if (shiftTrikes.length === 0) {
-         trikesList.innerHTML = `<p class="text-xs text-slate-500 italic text-center py-2">Dados detalhados dos carrinhos indisponíveis (fechamento muito antigo).</p>`;
-      } else {
-         trikesList.innerHTML = shiftTrikes.map(t => `
-           <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex justify-between items-center">
-             <span class="text-sm font-bold text-slate-200">${t.name.split(' (')[0]}</span>
-             <div class="text-right text-[11px] text-slate-400">
-               <span class="block text-cyan-400 font-black text-sm">R$ ${t.revenue.toFixed(2)}</span>
-               <span>${t.minutes} min • ${t.rentals} loc.</span>
-             </div>
-           </div>
-         `).join('');
-      }
+      const shiftTrikes = h.shiftTrikes || [];
+      trikesList.innerHTML = shiftTrikes.length === 0 
+        ? `<p class="text-xs text-slate-500 italic text-center py-2">Dados detalhados indisponíveis.</p>`
+        : shiftTrikes.map(t => `
+          <div class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex justify-between items-center">
+            <span class="text-sm font-bold text-slate-200">${t.name.split(' (')[0]}</span>
+            <div class="text-right text-[11px] text-slate-400">
+              <span class="block text-cyan-400 font-black text-sm">R$ ${t.revenue.toFixed(2)}</span>
+              <span>${t.minutes} min • ${t.rentals} loc.</span>
+            </div>
+          </div>
+        `).join('');
 
       const ctx = document.getElementById('historyDetailChartCanvas');
-      const chartContainer = ctx.parentElement;
-      
-      if (historyDetailChartInstance) {
-        historyDetailChartInstance.destroy();
-      }
-
+      if (historyDetailChartInstance) historyDetailChartInstance.destroy();
       if (shiftTrikes.length > 0) {
-        chartContainer.style.display = 'flex';
-        
-        const labels = shiftTrikes.map(t => t.name.split(' (')[0]);
-        const dataVals = shiftTrikes.map(t => t.revenue); 
-
+        ctx.parentElement.style.display = 'flex';
         historyDetailChartInstance = new Chart(ctx, {
           type: 'pie',
           data: {
-            labels: labels,
-            datasets: [{
-              data: dataVals,
-              backgroundColor: [
-                'rgba(6, 182, 212, 0.85)',
-                'rgba(249, 115, 22, 0.85)',
-                'rgba(168, 85, 247, 0.85)',
-                'rgba(34, 197, 94, 0.85)',
-                'rgba(239, 68, 68, 0.85)'
-              ],
-              borderColor: '#020617', 
-              borderWidth: 2
-            }]
+            labels: shiftTrikes.map(t => t.name.split(' (')[0]),
+            datasets: [{ data: shiftTrikes.map(t => t.revenue), backgroundColor: ['rgba(6,182,212,0.85)','rgba(249,115,22,0.85)','rgba(168,85,247,0.85)','rgba(34,197,94,0.85)'], borderColor: '#020617', borderWidth: 2 }]
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { family: "'Inter', sans-serif", size: 11 } } },
-              datalabels: {
-                display: true,
-                color: '#ffffff',
-                font: { weight: 'bold', size: 12, family: "'Inter', sans-serif" },
-                formatter: (value) => 'R$ ' + value.toFixed(2)
-              }
-            }
-          }
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } } }
         });
       } else {
-         chartContainer.style.display = 'none';
+        ctx.parentElement.style.display = 'none';
       }
-
       lucide.createIcons();
       openModal('modal-history-detail');
     }
 
-    // --- 14. SINCRONIZAÇÃO EM TEMPO REAL ENTRE ABAS ---
+    // --- 14. SINCRONIZAÇÃO ENTRE ABAS LOCAIS ---
     window.addEventListener('storage', function(e) {
       if (e.key && e.key.startsWith('dt_')) {
         trikes = JSON.parse(localStorage.getItem('dt_trikes')) || DEFAULT_TRIKES;
@@ -2075,71 +2007,47 @@
         dailyByPayment = JSON.parse(localStorage.getItem('dt_by_payment')) || { pix: 0, money: 0, card: 0 };
         registerHistory = JSON.parse(localStorage.getItem('dt_reg_history')) || [];
         users = JSON.parse(localStorage.getItem('dt_users')) || DEFAULT_USERS;
-        
-        if (currentUser) {
-           const updatedMe = users.find(u => u.id === currentUser.id);
-           if (!updatedMe || updatedMe.password !== currentUser.password) {
-               localStorage.clear();
-               location.reload();
-               return;
-           }
-        }
-        
-        if (currentView === 'dashboard') renderDashboard();
-        if (currentView === 'rental') renderRentalSelection();
-        if (currentView === 'active') renderActiveRentals();
-        if (currentView === 'fleet') renderFleetManagement();
-        if (currentView === 'reports') renderReports();
+        refreshCurrentView();
       }
     });
 
-    // --- 15. INICIALIZAÇÃO AUTOMÁTICA & SUPABASE ---
+    // --- 15. SINCRONIZAÇÃO EM TEMPO REAL & RECONEXÃO NO CELULAR ---
     async function initSupabaseSync() {
-      if (supabaseClient) {
-        try {
-          const { data, error } = await supabaseClient.from('app_data').select('payload').eq('id', 1).single();
-          if (data && data.payload) {
-            trikes = data.payload.trikes || DEFAULT_TRIKES;
-            users = data.payload.users || DEFAULT_USERS;
-            dailyRevenue = data.payload.dailyRevenue || 0;
-            dailyRentals = data.payload.dailyRentals || 0;
-            dailyByPayment = data.payload.dailyByPayment || { pix: 0, money: 0, card: 0 };
-            registerHistory = data.payload.registerHistory || [];
-            
-            if(users.length === 0) users = DEFAULT_USERS;
-          }
-        } catch(e) {
-          console.warn("Sem dados na nuvem ou erro de conexão. Usando local.");
-        }
-
-        supabaseClient.channel('realtime_sync')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'app_data' }, (payload) => {
-            if (payload.new && payload.new.payload) {
-               trikes = payload.new.payload.trikes || trikes;
-               users = payload.new.payload.users || users;
-               dailyRevenue = payload.new.payload.dailyRevenue || dailyRevenue;
-               dailyRentals = payload.new.payload.dailyRentals || dailyRentals;
-               dailyByPayment = payload.new.payload.dailyByPayment || dailyByPayment;
-               registerHistory = payload.new.payload.registerHistory || registerHistory;
-               
-               if (currentUser) {
-                 const updatedMe = users.find(u => u.id === currentUser.id);
-                 if (!updatedMe || updatedMe.password !== currentUser.password) {
-                   localStorage.clear();
-                   location.reload();
-                   return;
-                 }
-               }
-               
-               if (currentView === 'dashboard') renderDashboard();
-               if (currentView === 'rental') renderRentalSelection();
-               if (currentView === 'active') renderActiveRentals();
-               if (currentView === 'fleet') renderFleetManagement();
-               if (currentView === 'reports') renderReports();
-            }
-          })
-          .subscribe();
+      if (!supabaseClient) {
+        updateSyncIndicator('error', 'Modo Local');
+        return;
       }
+
+      await fetchFromSupabase(true, true);
+
+      // WebSocket Realtime do Supabase
+      supabaseClient.channel('realtime_sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'app_data', filter: 'id=eq.1' }, (payload) => {
+          if (payload.new && payload.new.payload && !isSavingToCloud) {
+            applyCloudPayload(payload.new.payload, true);
+            updateSyncIndicator('online', 'Sincronizado');
+          }
+        })
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            updateSyncIndicator('online', 'Sincronizado');
+          }
+        });
+
+      // Fallback automático a cada 4 segundos (garante sincronia mesmo se o 4G/Wi-Fi oscilar)
+      setInterval(() => {
+        if (!document.hidden && !isSavingToCloud) {
+          fetchFromSupabase(true, false);
+        }
+      }, 4000);
+
+      // Atualiza imediatamente ao desbloquear o celular ou voltar para o navegador
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          fetchFromSupabase(true, true);
+        }
+      });
+      window.addEventListener('focus', () => fetchFromSupabase(true, true));
     }
 
     window.onload = async function() {
