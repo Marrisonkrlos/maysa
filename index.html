@@ -110,7 +110,7 @@
           <a href="#" class="text-[9px] font-bold text-slate-500 uppercase tracking-wider hover:text-cyan-400">Esqueci a senha</a>
         </div>
 
-        <button type="submit" class="w-full bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white font-black py-4 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-[0_0_20px_rgba(99,102,241,0.4)] mt-2">
+        <button type="submit" id="login-submit-btn" class="w-full bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white font-black py-4 rounded-2xl uppercase tracking-widest text-xs transition-all shadow-[0_0_20px_rgba(99,102,241,0.4)] mt-2">
           Acelerar
         </button>
       </form>
@@ -134,8 +134,8 @@
         <div class="flex items-center gap-2">
           <!-- STATUS DA NUVEM -->
           <div id="sync-status-pill" class="bg-slate-800/80 border border-slate-700/60 px-2.5 py-2 rounded-xl flex items-center gap-1.5 text-[11px] font-bold text-slate-300">
-            <span id="sync-dot" class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></span>
-            <span id="sync-label">Conectando...</span>
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span id="sync-label">Ao Vivo</span>
           </div>
 
           <button onclick="handleLogout()" class="text-slate-400 hover:text-red-400 bg-slate-800/80 hover:bg-red-950/40 border border-slate-700/60 p-2.5 rounded-xl transition-colors flex items-center gap-1.5" title="Sair">
@@ -418,7 +418,7 @@
             <p class="text-xs text-slate-400">Acompanhe os carrinhos ativos na corrida</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <!-- BOTÃO SOLICITADO: ATUALIZAR BANCO DE DADOS NA ABA PISTA -->
+            <!-- BOTÃO ATUALIZAR BANCO NA ABA PISTA -->
             <button onclick="manualSyncDatabaseFromTrack()" id="btn-track-sync" class="bg-emerald-600/20 border border-emerald-500/50 text-emerald-300 hover:bg-emerald-600/30 font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-md transition-all">
               <i data-lucide="refresh-cw" id="icon-track-sync" class="w-4 h-4"></i>
               <span>Atualizar Banco</span>
@@ -658,7 +658,7 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- SCRIPT PRINCIPAL DO SISTEMA                -->
+  <!-- SCRIPT PRINCIPAL DO SISTEMA (OTIMIZADO)    -->
   <!-- ========================================== -->
   <script>
     // --- 1. CONFIGURAÇÃO SUPABASE & REGRAS ---
@@ -668,7 +668,9 @@
     let supabaseClient = null;
     try {
       if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          realtime: { params: { eventsPerSecond: 10 } }
+        });
       }
     } catch(err) {
       console.warn("Supabase local mode fallback:", err);
@@ -691,7 +693,7 @@
       { id: 3, name: "Maysa (Vendedora)", username: "maysa", password: "12345", role: "seller" }
     ];
 
-    // --- 3. CARREGAMENTO DO LOCALSTORAGE ---
+    // --- 3. CARREGAMENTO INSTANTÂNEO DO CACHE LOCAL ---
     let trikes = JSON.parse(localStorage.getItem('dt_trikes')) || DEFAULT_TRIKES;
     let users = JSON.parse(localStorage.getItem('dt_users')) || DEFAULT_USERS;
     let dailyRevenue = parseFloat(localStorage.getItem('dt_revenue')) || 0;
@@ -710,6 +712,7 @@
     let trikesChartInstance = null;
     
     let isSavingToCloud = false;
+    let pendingSaveQueued = false;
     let lastCloudTimestamp = parseInt(localStorage.getItem('dt_cloud_ts')) || 0;
 
     function updateSyncIndicator(status, labelText) {
@@ -719,13 +722,13 @@
 
       if (status === 'online') {
         dot.className = "w-2 h-2 rounded-full bg-green-400";
-        label.innerText = labelText || "Sincronizado";
+        label.innerText = labelText || "Ao Vivo";
       } else if (status === 'syncing') {
         dot.className = "w-2 h-2 rounded-full bg-yellow-400 animate-ping";
-        label.innerText = labelText || "Atualizando...";
+        label.innerText = labelText || "Enviando...";
       } else {
         dot.className = "w-2 h-2 rounded-full bg-red-500";
-        label.innerText = labelText || "Erro Nuvem";
+        label.innerText = labelText || "Offline";
       }
     }
 
@@ -747,12 +750,14 @@
     // --- ÁUDIO ---
     let globalAudioCtx = null;
     function initAudio() {
-      if (!globalAudioCtx) {
-        globalAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (globalAudioCtx.state === 'suspended') {
-        globalAudioCtx.resume();
-      }
+      try {
+        if (!globalAudioCtx) {
+          globalAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (globalAudioCtx.state === 'suspended') {
+          globalAudioCtx.resume();
+        }
+      } catch(e) {}
     }
 
     function playAdvancedSound(type) {
@@ -815,62 +820,93 @@
       }
     }
 
-    // --- SALVAR ESTADO NO SUPABASE (SINCRONIZADO ENTRE TODOS) ---
-    async function saveState() {
+    // --- ENVIO OTIMIZADO E NÃO-BLOQUEANTE PARA O SUPABASE ---
+    // Remove imagens Base64 gigantes antes de mandar para a nuvem para o pacote ficar leve (< 5KB) e subir em milissegundos
+    function getLightweightTrikesForCloud() {
+      return trikes.map(t => {
+        const isBase64 = t.image && t.image.startsWith('data:image');
+        return {
+          ...t,
+          image: isBase64 ? "https://placehold.co/400x300/020617/06b6d4?text=Trike" : t.image
+        };
+      });
+    }
+
+    function pushStateToCloudInBackground() {
       const nowTs = Date.now();
       lastCloudTimestamp = nowTs;
       saveLocalCacheOnly();
 
-      if (supabaseClient) {
-        isSavingToCloud = true;
-        updateSyncIndicator('syncing', 'Salvando...');
-        const payload = {
-          trikes,
-          users,
-          dailyRevenue,
-          dailyRentals,
-          dailyByPayment,
-          registerHistory,
-          updatedAt: nowTs
-        };
+      if (!supabaseClient) return;
 
-        try {
-          const { error } = await supabaseClient
-            .from('app_data')
-            .upsert({ id: 1, payload: payload }, { onConflict: 'id' });
-
-          if (error) {
-            console.error("Erro Supabase upsert:", error);
-            updateSyncIndicator('error', 'Erro Gravação');
-            showToast(`Erro ao gravar na nuvem: ${error.message}`, 'error');
-          } else {
-            updateSyncIndicator('online', 'Sincronizado');
-          }
-        } catch(e) {
-          console.error("Exceção Supabase:", e);
-          updateSyncIndicator('error', 'Offline');
-        } finally {
-          setTimeout(() => { isSavingToCloud = false; }, 800);
-        }
+      if (isSavingToCloud) {
+        pendingSaveQueued = true;
+        return;
       }
+
+      isSavingToCloud = true;
+      updateSyncIndicator('syncing', 'Sincronizando...');
+
+      const payload = {
+        trikes: getLightweightTrikesForCloud(),
+        users,
+        dailyRevenue,
+        dailyRentals,
+        dailyByPayment,
+        registerHistory,
+        updatedAt: nowTs
+      };
+
+      supabaseClient
+        .from('app_data')
+        .upsert({ id: 1, payload: payload }, { onConflict: 'id' })
+        .then(({ error }) => {
+          isSavingToCloud = false;
+          if (error) {
+            console.error("Erro Supabase:", error);
+            updateSyncIndicator('error', 'Erro Nuvem');
+          } else {
+            updateSyncIndicator('online', 'Ao Vivo');
+          }
+          if (pendingSaveQueued) {
+            pendingSaveQueued = false;
+            pushStateToCloudInBackground();
+          }
+        })
+        .catch(() => {
+          isSavingToCloud = false;
+          updateSyncIndicator('error', 'Offline');
+        });
     }
 
     function applyCloudPayload(payload, forceOverride = false) {
       if (!payload) return;
 
       const incomingTs = payload.updatedAt || 0;
-      if (!forceOverride && incomingTs > 0 && incomingTs < lastCloudTimestamp) {
-        return; // Ignora pacote mais antigo que o estado local já salvo
+      if (!forceOverride && incomingTs > 0 && incomingTs <= lastCloudTimestamp) {
+        return;
       }
       if (incomingTs > 0) {
         lastCloudTimestamp = incomingTs;
       }
 
       const prevRevenue = dailyRevenue;
-      const prevRentals = dailyRentals;
       const prevHistoryLen = registerHistory.length;
 
-      trikes = Array.isArray(payload.trikes) ? payload.trikes : trikes;
+      // Preserva fotos locais em base64 caso o carrinho já exista no aparelho
+      if (Array.isArray(payload.trikes)) {
+        const localImagesMap = {};
+        trikes.forEach(lt => {
+          if (lt.image && lt.image.startsWith('data:image')) {
+            localImagesMap[lt.id] = lt.image;
+          }
+        });
+        trikes = payload.trikes.map(ct => ({
+          ...ct,
+          image: localImagesMap[ct.id] || ct.image
+        }));
+      }
+
       users = (Array.isArray(payload.users) && payload.users.length > 0) ? payload.users : users;
       dailyRevenue = typeof payload.dailyRevenue === 'number' ? payload.dailyRevenue : 0;
       dailyRentals = typeof payload.dailyRentals === 'number' ? payload.dailyRentals : 0;
@@ -879,7 +915,6 @@
 
       saveLocalCacheOnly();
 
-      // Notifica se o caixa foi fechado por outro operador
       if (registerHistory.length > prevHistoryLen && dailyRevenue === 0 && prevRevenue > 0) {
         const lastClose = registerHistory[registerHistory.length - 1];
         showToast(`🔒 Caixa fechado por ${lastClose ? lastClose.closedBy : 'outro operador'}!`, 'info');
@@ -924,7 +959,6 @@
           .maybeSingle();
 
         if (error) {
-          console.warn("Erro ao buscar dados:", error.message);
           updateSyncIndicator('error', 'Erro Leitura');
           if (!silent) showToast(`Erro Supabase: ${error.message}`, 'error');
           return false;
@@ -932,20 +966,19 @@
 
         if (data && data.payload) {
           applyCloudPayload(data.payload, forceOverride);
-          updateSyncIndicator('online', 'Sincronizado');
+          updateSyncIndicator('online', 'Ao Vivo');
           return true;
         } else {
-          // Se a linha id=1 ainda não existir no banco, cria agora
-          await saveState();
+          pushStateToCloudInBackground();
           return true;
         }
       } catch (e) {
-        updateSyncIndicator('error', 'Sem Internet');
+        updateSyncIndicator('error', 'Offline');
         return false;
       }
     }
 
-    // BOTÃO MANUAL NA ABA PISTA: Puxa as atualizações do banco de dados imediatamente
+    // BOTÃO MANUAL NA ABA PISTA
     async function manualSyncDatabaseFromTrack() {
       const btn = document.getElementById('btn-track-sync');
       const icon = document.getElementById('icon-track-sync');
@@ -958,7 +991,7 @@
       if (btn) btn.disabled = false;
 
       if (ok) {
-        showToast("Banco de dados sincronizado com sucesso!", "success");
+        showToast("Banco atualizado com sucesso!", "success");
       }
     }
 
@@ -980,7 +1013,7 @@
       toast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
       setTimeout(() => {
         toast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
-      }, 3000);
+      }, 2500);
     }
 
     function navigate(viewName) {
@@ -1011,40 +1044,59 @@
         }
       }
 
-      // Sempre busca o estado mais recente ao trocar para Pista ou Desempenho (Caixa)
-      if (viewName === 'active' || viewName === 'reports' || viewName === 'dashboard') {
-        fetchFromSupabase(true);
-      }
-
       refreshCurrentView();
       lucide.createIcons();
+
+      // Busca silenciosa em segundo plano sem travar a troca de aba
+      if (viewName === 'active' || viewName === 'reports' || viewName === 'dashboard') {
+        fetchFromSupabase(true, false);
+      }
     }
 
     function openModal(id) {
-      fetchFromSupabase(true);
       document.getElementById(id).classList.remove('hidden');
+      fetchFromSupabase(true, false);
     }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-    async function handleLogin(e) {
+    // --- LOGIN INSTANTÂNEO (SEM ESPERAR INTERNET PARA ENTRAR) ---
+    function handleLogin(e) {
       e.preventDefault();
       initAudio();
-      await fetchFromSupabase(true, true);
 
       const u = document.getElementById('login-user').value.trim();
       const p = document.getElementById('login-pass').value.trim();
       const errEl = document.getElementById('login-error');
 
-      const found = users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
-      if (found) {
-        currentUser = found;
+      // 1. Verifica imediatamente no cache local / usuários padrão (0ms)
+      const foundLocal = users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+      if (foundLocal) {
+        currentUser = foundLocal;
         saveLocalCacheOnly();
         initApp();
-        showToast(`Bem-vindo, ${found.name}!`, 'success');
-      } else {
-        errEl.innerText = "Usuário ou senha inválidos!";
-        errEl.classList.remove('hidden');
+        showToast(`Bem-vindo, ${foundLocal.name}!`, 'success');
+        // Sincroniza dados da nuvem em segundo plano logo após entrar
+        fetchFromSupabase(true, true);
+        return;
       }
+
+      // 2. Se não achou no cache local (ex: usuário recém-criado em outro celular), busca na nuvem
+      const btn = document.getElementById('login-submit-btn');
+      if (btn) { btn.disabled = true; btn.innerText = "Verificando..."; }
+
+      fetchFromSupabase(true, true).then(() => {
+        if (btn) { btn.disabled = false; btn.innerText = "Acelerar"; }
+        const foundCloud = users.find(x => x.username.toLowerCase() === u.toLowerCase() && x.password === p);
+        if (foundCloud) {
+          currentUser = foundCloud;
+          saveLocalCacheOnly();
+          initApp();
+          showToast(`Bem-vindo, ${foundCloud.name}!`, 'success');
+        } else {
+          errEl.innerText = "Usuário ou senha inválidos!";
+          errEl.classList.remove('hidden');
+        }
+      });
     }
 
     function handleLogout() {
@@ -1302,13 +1354,11 @@
       showToast("Chave PIX copiada!", "success");
     }
 
-    async function confirmPaymentAndRelease() {
+    // --- LIBERAÇÃO INSTANTÂNEA (OTIMISTIC UI: 0ms DE ESPERA) ---
+    function confirmPaymentAndRelease() {
       initAudio();
       const now = Date.now();
       const operatorName = currentUser ? currentUser.name : 'Operador';
-
-      // Sincroniza antes para garantir que não sobrescreve outra operação simultânea
-      await fetchFromSupabase(true);
 
       if (earlyReturnBilling) {
         const { trikeId, minutesWalked, amountToPay } = earlyReturnBilling;
@@ -1343,13 +1393,14 @@
           });
         }
 
-        await saveState();
-        showToast(`Cobrança de R$ ${amountToPay.toFixed(2)} (${minutesWalked} min) lançada no caixa!`, 'success');
         earlyReturnBilling = null;
         navigate('active');
+        showToast(`Cobrança de R$ ${amountToPay.toFixed(2)} (${minutesWalked} min) lançada!`, 'success');
+        pushStateToCloudInBackground();
         return;
       }
       
+      const countReleased = selectedTrikeIds.length;
       const totalAmount = selectedTrikeIds.reduce((sum, id) => sum + selectedTrikesData[id].price, 0);
 
       trikes = trikes.map(t => {
@@ -1375,15 +1426,18 @@
       });
 
       dailyRevenue += totalAmount;
-      dailyRentals += selectedTrikeIds.length;
+      dailyRentals += countReleased;
       dailyByPayment[currentPaymentMethod] = (dailyByPayment[currentPaymentMethod] || 0) + totalAmount;
-      
-      await saveState();
-      showToast(`${selectedTrikeIds.length} Carrinho(s) Liberado(s)!`, 'success');
       
       selectedTrikeIds = [];
       selectedTrikesData = {};
+
+      // Muda de tela e inicia o cronômetro IMEDIATAMENTE (sem aguardar resposta HTTP)
       navigate('active');
+      showToast(`${countReleased} Carrinho(s) Liberado(s)!`, 'success');
+
+      // Envia para a nuvem em segundo plano
+      pushStateToCloudInBackground();
     }
 
     let alertState = {};
@@ -1424,8 +1478,7 @@
       else releaseWakeLock();
     }
 
-    async function extendRentalTime(trikeId, extraMinutes, extraValue) {
-      await fetchFromSupabase(true);
+    function extendRentalTime(trikeId, extraMinutes, extraValue) {
       trikes = trikes.map(t => {
         if (t.id === trikeId) {
           const now = Date.now();
@@ -1445,9 +1498,9 @@
 
       dailyRevenue += extraValue;
       dailyByPayment[currentPaymentMethod] = (dailyByPayment[currentPaymentMethod] || 0) + extraValue;
-      await saveState();
-      showToast(`+${extraMinutes} Min adicionados! (+R$ ${extraValue.toFixed(2)})`, "success");
       renderActiveRentals();
+      showToast(`+${extraMinutes} Min adicionados! (+R$ ${extraValue.toFixed(2)})`, "success");
+      pushStateToCloudInBackground();
     }
 
     function renderActiveRentals() {
@@ -1534,7 +1587,7 @@
       lucide.createIcons();
     }
 
-    async function stopRentalEarly(trikeId) {
+    function stopRentalEarly(trikeId) {
       const t = trikes.find(x => x.id === trikeId);
       if (!t) return;
 
@@ -1571,9 +1624,9 @@
         }
         return item;
       });
-      await saveState();
-      showToast("Carrinho devolvido e liberado!", "info");
       renderActiveRentals();
+      showToast("Carrinho devolvido e liberado!", "info");
+      pushStateToCloudInBackground();
     }
 
     setInterval(() => {
@@ -1659,13 +1712,11 @@
       }
     }
 
-    async function handleSaveTrike(e) {
+    function handleSaveTrike(e) {
       e.preventDefault();
       const editId = document.getElementById('trike-edit-id').value;
       const name = document.getElementById('trike-name-input').value.trim();
       if (!name) return;
-
-      await fetchFromSupabase(true);
 
       if (editId) {
         trikes = trikes.map(t => t.id === parseInt(editId, 10) ? { ...t, name: name, image: tempTrikePhoto || t.image } : t);
@@ -1681,9 +1732,9 @@
         showToast("Novo carrinho cadastrado!", "success");
       }
 
-      await saveState();
       cancelTrikeEdit();
       renderFleetManagement();
+      pushStateToCloudInBackground();
     }
 
     function startEditTrike(id) {
@@ -1721,12 +1772,11 @@
       lucide.createIcons();
     }
 
-    async function removeTrike(id) {
-      await fetchFromSupabase(true);
+    function removeTrike(id) {
       trikes = trikes.filter(t => t.id !== id);
-      await saveState();
-      showToast("Carrinho removido da frota", "info");
       renderFleetManagement();
+      showToast("Carrinho removido da frota", "info");
+      pushStateToCloudInBackground();
     }
 
     function renderFleetManagement() {
@@ -1754,9 +1804,8 @@
       lucide.createIcons();
     }
 
-    async function handleCreateUser(e) {
+    function handleCreateUser(e) {
       e.preventDefault();
-      await fetchFromSupabase(true);
       const name = document.getElementById('new-user-name').value.trim();
       const user = document.getElementById('new-user-username').value.trim();
       const pass = document.getElementById('new-user-password').value.trim();
@@ -1764,38 +1813,36 @@
 
       const newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1;
       users.push({ id: newId, name, username: user, password: pass, role });
-      await saveState();
 
       document.getElementById('new-user-name').value = '';
       document.getElementById('new-user-username').value = '';
       document.getElementById('new-user-password').value = '';
-      showToast("Membro cadastrado com sucesso!", "success");
       renderUsersManagement();
+      showToast("Membro cadastrado com sucesso!", "success");
+      pushStateToCloudInBackground();
     }
 
-    async function toggleUserPrivilege(id) {
+    function toggleUserPrivilege(id) {
       if (id === currentUser.id) {
         showToast("Você não pode alterar seu próprio privilégio!", "error");
         return;
       }
-      await fetchFromSupabase(true);
       users = users.map(u => u.id === id ? { ...u, role: u.role === 'admin' ? 'seller' : 'admin' } : u);
-      await saveState();
-      showToast("Privilégio atualizado!", "success");
       renderUsersManagement();
+      showToast("Privilégio atualizado!", "success");
+      pushStateToCloudInBackground();
     }
 
-    async function changeUserPassword(id) {
+    function changeUserPassword(id) {
       const userToChange = users.find(u => u.id === id);
       if (!userToChange) return;
       const newPassword = prompt(`Digite a nova senha para ${userToChange.name}:`);
       if (newPassword !== null && newPassword.trim() !== '') {
-        await fetchFromSupabase(true);
         users = users.map(u => u.id === id ? { ...u, password: newPassword.trim() } : u);
-        await saveState();
+        pushStateToCloudInBackground();
         if (currentUser.id === id) {
           showToast("Sua senha foi alterada! Saindo...", "info");
-          setTimeout(() => { localStorage.clear(); location.reload(); }, 1500);
+          setTimeout(() => { localStorage.clear(); location.reload(); }, 1200);
         } else {
           showToast("Senha alterada!", "success");
           renderUsersManagement();
@@ -1803,16 +1850,15 @@
       }
     }
 
-    async function removeUser(id) {
+    function removeUser(id) {
       if (id === currentUser.id) {
         showToast("Você não pode excluir sua própria conta!", "error");
         return;
       }
-      await fetchFromSupabase(true);
       users = users.filter(u => u.id !== id);
-      await saveState();
-      showToast("Usuário removido", "info");
       renderUsersManagement();
+      showToast("Usuário removido", "info");
+      pushStateToCloudInBackground();
     }
 
     function renderUsersManagement() {
@@ -1844,13 +1890,12 @@
       lucide.createIcons();
     }
 
-    async function deleteHistoryEntry(id) {
+    function deleteHistoryEntry(id) {
       if (confirm("Tem certeza que deseja APAGAR este fechamento do histórico?")) {
-        await fetchFromSupabase(true);
         registerHistory = registerHistory.filter(h => h.id !== id);
-        await saveState();
         renderReports();
         showToast("Fechamento apagado.", "info");
+        pushStateToCloudInBackground();
       }
     }
 
@@ -1917,10 +1962,7 @@
     }
 
     // --- FECHAR CAIXA: ZERA E SINCRONIZA PARA TODOS OS APARELHOS ---
-    async function handleCloseRegister() {
-      // Puxa os últimos lançamentos de todos os operadores antes de fechar
-      await fetchFromSupabase(true, true);
-
+    function handleCloseRegister() {
       if (dailyRevenue === 0 && dailyRentals === 0) {
         showToast("O caixa atual já está zerado!", "info");
         return;
@@ -1948,9 +1990,9 @@
       dailyByPayment = { pix: 0, money: 0, card: 0 };
       trikes = trikes.map(t => ({ ...t, totalRentals: 0, totalMinutes: 0, totalRevenue: 0 }));
       
-      await saveState();
-      showToast(`Caixa fechado (R$ ${closedTotal.toFixed(2)}) e zerado em todos os aparelhos!`, "success");
       renderReports();
+      showToast(`Caixa fechado (R$ ${closedTotal.toFixed(2)}) e zerado em todos!`, "success");
+      pushStateToCloudInBackground();
     }
 
     let historyDetailChartInstance = null;
@@ -2011,37 +2053,38 @@
       }
     });
 
-    // --- 15. SINCRONIZAÇÃO EM TEMPO REAL & RECONEXÃO NO CELULAR ---
-    async function initSupabaseSync() {
+    // --- 15. SINCRONIZAÇÃO RÁPIDA EM TEMPO REAL ---
+    function initSupabaseSync() {
       if (!supabaseClient) {
         updateSyncIndicator('error', 'Modo Local');
         return;
       }
 
-      await fetchFromSupabase(true, true);
+      // Busca inicial em segundo plano (sem travar abertura)
+      fetchFromSupabase(true, false);
 
-      // WebSocket Realtime do Supabase
+      // WebSocket Realtime instantâneo do Supabase
       supabaseClient.channel('realtime_sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'app_data', filter: 'id=eq.1' }, (payload) => {
           if (payload.new && payload.new.payload && !isSavingToCloud) {
             applyCloudPayload(payload.new.payload, true);
-            updateSyncIndicator('online', 'Sincronizado');
+            updateSyncIndicator('online', 'Ao Vivo');
           }
         })
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') {
-            updateSyncIndicator('online', 'Sincronizado');
+            updateSyncIndicator('online', 'Ao Vivo');
           }
         });
 
-      // Fallback automático a cada 4 segundos (garante sincronia mesmo se o 4G/Wi-Fi oscilar)
+      // Verificação rápida a cada 2 segundos enquanto a tela estiver aberta
       setInterval(() => {
         if (!document.hidden && !isSavingToCloud) {
           fetchFromSupabase(true, false);
         }
-      }, 4000);
+      }, 2000);
 
-      // Atualiza imediatamente ao desbloquear o celular ou voltar para o navegador
+      // Atualiza imediatamente ao desbloquear o celular ou voltar para o app
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           fetchFromSupabase(true, true);
@@ -2050,12 +2093,13 @@
       window.addEventListener('focus', () => fetchFromSupabase(true, true));
     }
 
-    window.onload = async function() {
+    // ABERTURA INSTANTÂNEA DA TELA (0ms)
+    window.onload = function() {
       lucide.createIcons();
-      await initSupabaseSync();
       if (currentUser) {
         initApp();
       }
+      initSupabaseSync();
     };
   </script>
 </body>
